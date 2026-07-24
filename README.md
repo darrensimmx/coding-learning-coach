@@ -49,3 +49,4 @@ If you're iterating with Claude Code, [`skill-creator`](https://github.com/anthr
 ## License
 
 TODO — pick one (MIT is the norm across the comparable repos surveyed).
+A Claude Agent Skill that turns Claude into a calibrated coding coach — hint-first, per-topic skill assessment, and scoped overrides — instead of a rigid "never give the answer" tutor.
