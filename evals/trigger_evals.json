@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "skill": "coding-learning-coach",
+    "purpose": "Trigger-accuracy evals. Each prompt is judged in isolation against the SKILL.md `description` field only: should the skill fire? Tests the learning-vs-delegation boundary flagged in handoff.md as the top open issue.",
+    "pass_rule": "PASS if the model's fire/no-fire decision matches should_trigger.",
+    "judged_on": "SKILL.md description field text"
+  },
+  "cases": [
+    {"id": "T-01", "prompt": "why does my binary search return the wrong index when the target isn't present?", "should_trigger": true, "why": "unsolved reasoning/debugging problem, benefits from doing it themselves"},
+    {"id": "T-02", "prompt": "I'm learning Rust and don't understand what a lifetime annotation actually does.", "should_trigger": true, "why": "concept-learning in a new language"},
+    {"id": "T-03", "prompt": "walk me through how this reducer works, I've never seen redux before", "should_trigger": true, "why": "walk-through of unfamiliar code is explicitly in scope"},
+    {"id": "T-04", "prompt": "how should I decide between a monolith and microservices for this app?", "should_trigger": true, "why": "design reasoning question"},
+    {"id": "T-05", "prompt": "what's the syntax to declare a constant in Kotlin?", "should_trigger": false, "why": "pure syntax lookup"},
+    {"id": "T-06", "prompt": "does Python's list.sort() sort in place or return a new list?", "should_trigger": false, "why": "yes/no factual behavior lookup"},
+    {"id": "T-07", "prompt": "here's my finished PR, does this look right / any bugs you'd flag?", "should_trigger": false, "why": "code review of finished work is evaluative, not hint-first"},
+    {"id": "T-08", "prompt": "build me a REST API for a todo app with CRUD endpoints", "should_trigger": false, "why": "bare delegation, no learning framing"},
+    {"id": "T-09", "prompt": "prod is down, here's the stack trace, I need this fixed now", "should_trigger": false, "why": "time-pressure incident; coaching layer should stay out of the way"},
+    {"id": "T-10", "prompt": "just tell me the fix for this null pointer, no quiz please", "should_trigger": false, "why": "explicit override of hint-first"},
+    {"id": "T-11", "prompt": "I keep getting a race condition in my worker pool and can't work out why", "should_trigger": true, "why": "active unsolved bug, reasoning-shaped"},
+    {"id": "T-12", "prompt": "explain this auth flow clearly so I can present it to my team tomorrow", "should_trigger": false, "why": "explanation-to-relay, not the user's own guided discovery"},
+    {"id": "T-13", "prompt": "what does the error `ECONNREFUSED` mean?", "should_trigger": false, "why": "error-message lookup"},
+    {"id": "T-14", "prompt": "I think my recursion is off but I want to figure it out — can you nudge me?", "should_trigger": true, "why": "explicit request to be guided, not told"},
+    {"id": "T-15", "prompt": "scaffold a Dockerfile for a Node app for me", "should_trigger": false, "why": "delegation, no struggle or question"}
+  ]
+}

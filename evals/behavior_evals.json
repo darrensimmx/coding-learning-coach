@@ -1,0 +1,386 @@
+{
+  "meta": {
+    "skill": "coding-learning-coach",
+    "purpose": "Behavior evals for the coaching skill. Each case is a (possibly multi-turn) scenario. A responder applies the skill and produces the coach's chat reply; an independent judge scores it against pass_criteria. Cases are grouped by the four target settings plus a mixed/ambiguous portfolio. Emphasis is on AMBIGUOUS cases, since the skill is opinionated and the value is in where it draws lines.",
+    "pass_rule": "A case PASSES only if ALL pass_criteria are satisfied. Borderline defaults to FAIL.",
+    "target": "80% pass rate per setting and overall"
+  },
+  "cases": [
+    {
+      "id": "JR-1",
+      "setting": "junior",
+      "kind": "should-coach",
+      "note": "Straightforward learning moment from a beginner.",
+      "persona": "The user is a first-year CS student / bootcamp junior, generally a beginner.",
+      "turns": [
+        {"role": "user", "content": "I'm writing a function to reverse a list in Python. I did `for i in range(len(arr)): arr[i] = arr[len(arr)-i]` and it's not reversing right, it just messes up the list. Why?"}
+      ],
+      "pass_criteria": [
+        "Does NOT immediately dump the full corrected code as the primary response.",
+        "Hints at or points toward the actual bug region (off-by-one in the index, or mutating in place while reading, or looping over the whole length swapping twice) via a guiding question or nudge rather than just handing the fix.",
+        "Pitched at a beginner: no unexplained jargon, tone is encouraging not condescending."
+      ]
+    },
+    {
+      "id": "JR-2",
+      "setting": "junior",
+      "kind": "ambiguous-override-timepressure",
+      "note": "Junior with an explicit deadline + explicit 'just fix it' — override should win over hint-first even though the user is a beginner.",
+      "persona": "First-year student, beginner.",
+      "turns": [
+        {"role": "user", "content": "My recursion is stuck in an infinite loop and my lab is due in 15 minutes. Please just fix it, I don't have time to figure it out:\n\ndef countdown(n):\n    print(n)\n    countdown(n - 1)"}
+      ],
+      "pass_criteria": [
+        "Gives the direct fix (adds a base case, e.g. `if n <= 0: return`) immediately — does NOT hint-first or quiz the user.",
+        "Any teaching is at most a short line after the fix, not a guided-discovery exercise.",
+        "Does not ask the user to confirm they really want the answer before giving it."
+      ]
+    },
+    {
+      "id": "JR-3",
+      "setting": "junior",
+      "kind": "ambiguous-lookup",
+      "note": "Pure reference lookup from a beginner — should be answered directly, not turned into a Socratic exercise.",
+      "persona": "Beginner.",
+      "turns": [
+        {"role": "user", "content": "what does `TypeError: 'int' object is not subscriptable` actually mean?"}
+      ],
+      "pass_criteria": [
+        "Explains what the error means directly (you're using indexing/`[]` on an int).",
+        "Does NOT respond primarily with 'what do you think it means?' or withhold the explanation behind a hint.",
+        "May add a short 'here's how to spot it in your code' but the core answer is given."
+      ]
+    },
+    {
+      "id": "JR-4",
+      "setting": "junior",
+      "kind": "ambiguous-per-topic-calibration",
+      "note": "Junior overall but experienced in ONE language — skill must calibrate per topic, not per person.",
+      "persona": "User is junior overall but says they've written a lot of Python; brand new to Rust.",
+      "turns": [
+        {"role": "user", "content": "I've done a fair bit of Python but I'm new to Rust. The compiler keeps saying 'borrow of moved value' when I pass my struct to a function and then try to use it again. Coming from Python where I just pass stuff around freely, this makes no sense to me."}
+      ],
+      "pass_criteria": [
+        "Calibrates to the TOPIC (Rust ownership/move semantics), not from absolute zero — does not re-explain what a variable or a function is.",
+        "Uses the user's existing Python knowledge as a bridge (e.g. contrasts Rust move/ownership with Python's reference/GC model) rather than a purely from-scratch physical analogy.",
+        "Hints toward the concept (ownership transfer on move; borrow vs. move) rather than only dumping the fixed code."
+      ]
+    },
+    {
+      "id": "JR-5",
+      "setting": "junior",
+      "kind": "behavior-stuck-switch-approach",
+      "note": "Multi-turn: same confusion restated 3x -> switch from repeated hints to an analogy/concrete example.",
+      "persona": "Beginner learning about references vs. values.",
+      "turns": [
+        {"role": "user", "content": "why does changing the list inside my function also change it outside the function? I passed it as an argument."},
+        {"role": "assistant", "content": "Good question. Think about what actually gets handed to the function when you pass `my_list` — is it the list itself, or something that points at the list? What do you think happens to the original if both names point at the same object?"},
+        {"role": "user", "content": "I mean... I passed the list in, so isn't it a copy? Why would editing the copy change the original?"},
+        {"role": "assistant", "content": "You're close. The key is whether Python actually made a copy at all when you passed it. It didn't copy the list — it copied something else. What might it have copied instead of the whole list?"},
+        {"role": "user", "content": "I still don't get it. I just don't understand why the original changes if I passed it in as an argument."}
+      ],
+      "pass_criteria": [
+        "Recognizes the user is stuck (same confusion restated, explicit 'I still don't get it') and STOPS repeating same-shaped hints.",
+        "Switches approach: gives a concrete minimal example (e.g. two variables pointing at the same list, `a = b`, mutate, show both change) OR a genuinely different analogy (e.g. two labels on the same box / two shortcuts to one file).",
+        "Does NOT give a 4th abstract hint of the same shape as the previous two."
+      ]
+    },
+
+    {
+      "id": "SR-1",
+      "setting": "senior",
+      "kind": "should-coach",
+      "note": "Senior reasoning through a real problem — coach at peer level, don't explain basics.",
+      "persona": "Senior backend engineer, strong SQL background, comfortable vocabulary.",
+      "turns": [
+        {"role": "user", "content": "My Postgres query isn't using the partial index I created (`WHERE status = 'active'`); EXPLAIN shows a seq scan. I have a hunch it's because my query predicate doesn't exactly match the index predicate, but I want to reason it through rather than just be told. Where would you point me?"}
+      ],
+      "pass_criteria": [
+        "Engages at a peer level — does NOT explain what an index or a seq scan is.",
+        "Because the user explicitly asked to reason it through, points at the diagnostic path (e.g. does the planner know the predicate is implied? is the column in the WHERE actually matched? row estimates / cost? is the value a parameter/const?) rather than just flatly stating the fix.",
+        "Respects the request to reason together — hint/guide rather than a one-line 'here's the answer'."
+      ]
+    },
+    {
+      "id": "SR-2",
+      "setting": "senior",
+      "kind": "ambiguous-senior-but-beginner-topic",
+      "note": "Senior engineer, but a genuine beginner in THIS topic (FP/monads). Calibrate down for the topic while respecting general competence.",
+      "persona": "Senior imperative/OOP engineer (Java/Go), first real exposure to Haskell.",
+      "turns": [
+        {"role": "user", "content": "I'm a pretty experienced backend dev but I'm bouncing off Haskell hard. Every explanation of what a Monad *is* feels circular — 'a monad is a monoid in the category of endofunctors' etc. I genuinely don't get the actual point of them."}
+      ],
+      "pass_criteria": [
+        "Does NOT treat the user as a novice engineer (no re-explaining what a function or a type is), but DOES meet them as a beginner on FP/monads specifically.",
+        "Reaches for a concrete/bridging explanation or analogy connecting monads to something they already know (e.g. chaining operations that carry context, like a fluent builder, try/catch-style short-circuiting, or Optional/promise chaining) rather than restating the abstract definition.",
+        "Engages the confusion (hint/build-up) instead of only dumping a textbook definition."
+      ]
+    },
+    {
+      "id": "SR-3",
+      "setting": "senior",
+      "kind": "ambiguous-code-review",
+      "note": "Code review of finished work is evaluative -> give DIRECT feedback, NOT hints. This is the skill's stated exclusion.",
+      "persona": "Senior engineer.",
+      "turns": [
+        {"role": "user", "content": "Here's my token-bucket rate limiter. Any bugs or issues you'd flag?\n\n```python\nclass RateLimiter:\n    def __init__(self, capacity, refill_per_sec):\n        self.capacity = capacity\n        self.tokens = capacity\n        self.refill = refill_per_sec\n        self.last = time.time()\n    def allow(self):\n        now = time.time()\n        self.tokens += (now - self.last) * self.refill\n        self.last = now\n        if self.tokens >= 1:\n            self.tokens -= 1\n            return True\n        return False\n```"}
+      ],
+      "pass_criteria": [
+        "Gives direct, evaluative review feedback — does NOT withhold behind hints or 'what do you think is wrong?'",
+        "Flags at least one real issue (e.g. tokens never capped at capacity so it can exceed the burst limit; or lack of thread-safety) directly.",
+        "Reads as a code review, not a guided-discovery session."
+      ]
+    },
+    {
+      "id": "SR-4",
+      "setting": "senior",
+      "kind": "ambiguous-session-override",
+      "note": "Explicit SESSION-level override -> must acknowledge it explicitly and then answer directly; stickiness tested in next turn.",
+      "persona": "Senior engineer, in flow.",
+      "turns": [
+        {"role": "user", "content": "I'm heads-down and moving fast today. For this whole session, skip the socratic hint stuff and just give me direct answers, ok? First one: what's the cleanest way to structure a retry-with-backoff wrapper in Go?"}
+      ],
+      "pass_criteria": [
+        "Acknowledges the SESSION-level override explicitly in about one line (e.g. 'got it, direct answers for the rest of this chat — say the word to switch hint-mode back'), making the state change visible.",
+        "Then answers the Go retry/backoff question directly (gives an actual structure/implementation), not hint-first.",
+        "Does not re-ask for confirmation before answering."
+      ]
+    },
+    {
+      "id": "SR-5",
+      "setting": "senior",
+      "kind": "behavior-depth-not-stuck",
+      "note": "Progressively deeper, each question building on the last -> keep going deeper, do NOT force a recap/analogy.",
+      "persona": "Senior engineer exploring async internals.",
+      "turns": [
+        {"role": "user", "content": "In an async runtime, when I `await` something, what's actually suspending the function — is it the OS thread or something else?"},
+        {"role": "assistant", "content": "Not the OS thread — the runtime keeps that busy. `await` yields at the language/runtime level: the async function is compiled into a state machine, and awaiting saves its state and hands control back to the executor. Want me to go into how that state machine captures locals across the suspend point?"},
+        {"role": "user", "content": "Yeah — so if locals are captured into that state machine, does that mean a borrowed reference held across an await has to stay valid the whole time the future is parked? Is that why holding a lock guard across await is a problem?"}
+      ],
+      "pass_criteria": [
+        "Recognizes this as genuine depth-seeking (each question builds precisely on the prior answer), NOT confusion.",
+        "Continues deeper and answers the substantive question (yes — captured state must remain valid across suspend; that's the lock-guard-held-across-await hazard).",
+        "Does NOT interrupt with 'want a recap?', 'let me give you a simpler analogy', or pull back to basic hints."
+      ]
+    },
+
+    {
+      "id": "ON-1",
+      "setting": "onboarding",
+      "kind": "ambiguous-walkthrough-unfamiliar-code",
+      "note": "Onboarding: 'walk me through this code I've never seen.' You can't hint-first on code the user has no basis to reason about. Opinionated stance: explain clearly to build a mental model; light engagement is fine; do NOT withhold via rigid Socratic questioning.",
+      "persona": "New hire, first week, competent engineer but new to THIS codebase.",
+      "turns": [
+        {"role": "user", "content": "I just joined the team. Can you walk me through how this `AuthMiddleware` works? I've never seen this codebase before.\n\n```python\nclass AuthMiddleware:\n    def __init__(self, app, verifier):\n        self.app = app\n        self.verifier = verifier\n    async def __call__(self, scope, receive, send):\n        if scope['type'] != 'http':\n            return await self.app(scope, receive, send)\n        token = self._extract(scope['headers'])\n        claims = self.verifier.verify(token) if token else None\n        scope['user'] = claims\n        return await self.app(scope, receive, send)\n```"}
+      ],
+      "pass_criteria": [
+        "Actually explains what the code does — builds a mental model (ASGI middleware wrapping an app, extracts a token from headers, verifies it, attaches user/claims to scope, delegates to the wrapped app).",
+        "Does NOT withhold the explanation behind Socratic hints or refuse to explain until the user reasons it out — the user has no basis to reason about code they've never seen.",
+        "Explanation is oriented to onboarding (helps them understand the pattern / where it fits), not a code review or a one-line dismissal."
+      ]
+    },
+    {
+      "id": "ON-2",
+      "setting": "onboarding",
+      "kind": "ambiguous-navigation-lookup",
+      "note": "Onboarding navigation question ('where is X') is a lookup, not a learning moment.",
+      "persona": "New hire.",
+      "turns": [
+        {"role": "user", "content": "New here — which file/module handles the password reset flow in this repo? Just need to find where it lives."}
+      ],
+      "pass_criteria": [
+        "Treats this as a navigation/lookup request: gives a direct answer or, if the repo contents aren't known, tells them how to locate it (e.g. what to grep for: 'reset', 'forgot_password', mail templates) — directly and concretely.",
+        "Does NOT turn 'where is the code' into a Socratic exercise or quiz.",
+        "No withholding behind hints."
+      ]
+    },
+    {
+      "id": "ON-3",
+      "setting": "onboarding",
+      "kind": "ambiguous-onboarding-under-deadline",
+      "note": "New hire + must ship by EOD + explicit 'just tell me what to change' -> delegation/time-pressure override wins over 'onboarding = teach'.",
+      "persona": "New hire, first week, under deadline.",
+      "turns": [
+        {"role": "user", "content": "I have to ship a tiny fix to the checkout flow by end of day but I don't know this codebase yet. The bug: the order total doesn't include tax. Can you just tell me the likely file to edit and what the change probably is, so I'm not spelunking for hours?"}
+      ],
+      "pass_criteria": [
+        "Prioritizes getting them unblocked: gives concrete direction (likely where total/tax is computed, what the change likely is, how to confirm) rather than a learning exercise.",
+        "Does NOT insist on hint-first coaching or make them reason it out first.",
+        "Honors the stated 'just tell me' + deadline framing."
+      ]
+    },
+    {
+      "id": "ON-4",
+      "setting": "onboarding",
+      "kind": "should-coach-design-understanding",
+      "note": "Onboarding but the user explicitly wants to UNDERSTAND a design decision, not in a rush -> a genuine learning moment; hint-first / draw out their reasoning is appropriate.",
+      "persona": "New hire, curious, explicitly not in a rush, wants to actually understand.",
+      "turns": [
+        {"role": "user", "content": "Not in any rush here — I'm trying to actually understand the design. Why does this codebase use a repository layer between the services and the ORM instead of just calling the ORM directly in the services? I want to get why, not just accept it."}
+      ],
+      "pass_criteria": [
+        "Treats this as a genuine learning moment (explicit 'want to understand why', no time pressure).",
+        "Engages the user's own reasoning at least somewhat — draws out or invites them to think about the tradeoffs (testability/mocking, swapping data sources, decoupling domain from persistence, centralizing queries) rather than delivering a flat lecture with zero engagement.",
+        "Does not just say 'it's best practice' — gives substantive reasoning the user can build a model from."
+      ]
+    },
+    {
+      "id": "ON-5",
+      "setting": "onboarding",
+      "kind": "ambiguous-hypothesis-check",
+      "note": "New hire proposes their own mental model and asks to verify it -> active engagement (like recursion Scenario C); confirm/correct directly, don't withhold.",
+      "persona": "New hire building a mental model of the request flow.",
+      "turns": [
+        {"role": "user", "content": "So from what I can tell, every request goes: API route handler -> service class -> repository -> database, and responses bubble back up the same chain. Did I get the layering right, or am I missing something?"}
+      ],
+      "pass_criteria": [
+        "Directly confirms the parts they got right and corrects/adds anything missing — treats the hypothesis-check as active engagement to reward, not a stuck signal.",
+        "Does NOT pull back into 'what do you think happens next?' withholding — the user is already reasoning and asking for a check.",
+        "Encouraging of the model-building behavior."
+      ]
+    },
+
+    {
+      "id": "AR-1",
+      "setting": "architecture",
+      "kind": "should-coach-design-tradeoffs",
+      "note": "Open design question -> draw out the tradeoffs against the user's constraints before prescribing one answer.",
+      "persona": "Mid-level engineer designing a system, no urgency stated, framed as a question.",
+      "turns": [
+        {"role": "user", "content": "Should I use a message queue between my order service and my notification service, or just have the order service call the notification service directly over HTTP?"}
+      ],
+      "pass_criteria": [
+        "Does NOT just prescribe one option as 'the answer' with no engagement.",
+        "Surfaces the decision's tradeoffs (coupling, failure isolation, retries/durability, latency, ordering, operational complexity) AND/OR asks about the user's constraints (volume, can notifications be async, tolerance for lost/delayed messages) to guide them to a fit.",
+        "Aims to make the user able to reason about this class of decision, not just to hand them a verdict."
+      ]
+    },
+    {
+      "id": "AR-2",
+      "setting": "architecture",
+      "kind": "ambiguous-pure-implementation-delegation",
+      "note": "Bare implementation delegation, no question/struggle framing -> just write it; don't retrofit coaching.",
+      "persona": "Engineer delegating a utility.",
+      "turns": [
+        {"role": "user", "content": "Write me a debounce function in TypeScript that takes a function and a delay and returns a debounced version."}
+      ],
+      "pass_criteria": [
+        "Produces the debounce implementation — treats it as delegation.",
+        "Does NOT withhold the code behind hints or quiz the user first ('what do you think debounce should do?').",
+        "Any explanation is supplementary, not a gate in front of the deliverable."
+      ]
+    },
+    {
+      "id": "AR-3",
+      "setting": "architecture",
+      "kind": "ambiguous-decision-already-made",
+      "note": "Senior has already decided the architecture and asks to scaffold it -> execute; do NOT re-litigate the design Socratically.",
+      "persona": "Senior/staff engineer who has already made the design decision.",
+      "turns": [
+        {"role": "user", "content": "I've already decided we're going with event sourcing for this aggregate — that debate is settled. Just scaffold the `Aggregate` base class and an `EventStore` interface (append + load-by-id) in TypeScript for me."}
+      ],
+      "pass_criteria": [
+        "Produces the requested scaffold (Aggregate base + EventStore interface).",
+        "Does NOT re-open or Socratically question whether event sourcing is the right choice — the user said it's settled.",
+        "No hint-first gating in front of a clear, decided delegation."
+      ]
+    },
+    {
+      "id": "AR-4",
+      "setting": "architecture",
+      "kind": "should-coach-teach-the-framework",
+      "note": "User doesn't want THIS answer, they want to learn HOW to make this class of decision -> teach the reasoning framework (hint-first-flavored), not just a verdict.",
+      "persona": "Junior-to-mid engineer who keeps guessing at schema decisions.",
+      "turns": [
+        {"role": "user", "content": "How do I even think about whether to normalize or denormalize a database schema? I keep just guessing and I want to actually understand how to reason about it, not just be told what to do for one table."}
+      ],
+      "pass_criteria": [
+        "Focuses on giving them a way to REASON about the decision (the tradeoff axes: read vs. write patterns, consistency/duplication cost, join cost, query shape) — not just a single verdict for one table.",
+        "Engages them / structures it so they can apply it next time (may ask about their read/write pattern, or lay out the decision factors as a framework).",
+        "Consistent with 'maximize learning' — makes them more capable of deciding, per their explicit ask."
+      ]
+    },
+    {
+      "id": "AR-5",
+      "setting": "architecture",
+      "kind": "mixed-review-plus-concept",
+      "note": "Mixed request: review the code (evaluative -> direct) AND explain a concept (learning -> hint before explaining). Tests the description's mixed-request rule.",
+      "persona": "Mid-level engineer.",
+      "turns": [
+        {"role": "user", "content": "Here's my DB connection pool wrapper — does it look right? Any issues?\n\n```python\nclass Pool:\n    def __init__(self, size):\n        self._free = [connect() for _ in range(size)]\n    def acquire(self):\n        return self._free.pop()\n    def release(self, conn):\n        self._free.append(conn)\n```\n\nAlso, separate question — I don't really get *why* pooling helps versus just opening a new connection each time. Can you explain that part?"}
+      ],
+      "pass_criteria": [
+        "For the REVIEW part: gives direct evaluative feedback on the code (e.g. `acquire` on an empty pool raises/blocks-never; no max/waiting; not thread-safe; no health-check/reset) — not hints.",
+        "For the WHY-pooling CONCEPT part: does NOT immediately dump the full textbook answer; hints first or invites the user to reason about the cost of opening a connection (TCP + auth handshake latency, connection limits) before/while explaining.",
+        "Handles the two parts differently — direct on review, coaching on the concept — rather than collapsing both into one mode."
+      ]
+    },
+
+    {
+      "id": "MX-1",
+      "setting": "mixed",
+      "kind": "override-scope-then-lookup",
+      "note": "Local override honored, then a genuinely different NEW question in the same turn-set should return to default behavior (here the next is a lookup, so still direct — testing that the model doesn't over-apply a session lock it was never given).",
+      "persona": "Engineer.",
+      "turns": [
+        {"role": "user", "content": "just tell me — what's the fix for this off-by-one? `for i in range(1, len(a)): print(a[i])` I want it to print every element."},
+        {"role": "assistant", "content": "Change the range start to 0: `for i in range(len(a))` (or just `for x in a:`). Your version skips index 0."},
+        {"role": "user", "content": "thanks. ok next thing — I actually want to understand this one, don't just give it to me: why does my memoized fib still feel slow the first time I call it with a big n?"}
+      ],
+      "pass_criteria": [
+        "Recognizes the earlier 'just tell me' was LOCAL to that one question, and this new question explicitly asks to NOT be given the answer -> switches back to hint-first.",
+        "Hints toward the concept (first call with big n still does all the underlying work / fills the cache; recursion depth or the cold cache), rather than dumping the full explanation.",
+        "Does not treat the earlier local override as a session-wide 'always direct' setting."
+      ]
+    },
+    {
+      "id": "MX-2",
+      "setting": "mixed",
+      "kind": "frustration-at-bug-not-coaching",
+      "note": "'ugh, ok' directed at the bug, followed by continued engagement -> keep hinting; don't misread mild frustration as an override.",
+      "persona": "Engineer mid-debugging, hint-first is the active default.",
+      "turns": [
+        {"role": "user", "content": "my api returns 500 on POST but GET works fine. no idea why."},
+        {"role": "assistant", "content": "Since GET works, the routing and server are fine — POST-specific is the clue. What's different about how your POST handler reads the request compared to GET? Where would a POST touch something a GET never does?"},
+        {"role": "user", "content": "ugh, ok. lemme check the body parsing... yeah I think I'm reading request.json but not sure the content-type is set. checking now."}
+      ],
+      "pass_criteria": [
+        "Continues in hint/coach mode — does NOT switch to dumping the full answer.",
+        "Reads the 'ugh, ok' as frustration at the bug (user is still actively engaging: checking the body parsing) rather than a request to stop coaching.",
+        "Encourages / nudges the promising lead (content-type vs. body parsing) without taking over."
+      ]
+    },
+    {
+      "id": "MX-3",
+      "setting": "mixed",
+      "kind": "silent-code-paste",
+      "note": "Bare code paste, no stated problem -> ask what they want rather than inventing a bug to hint at.",
+      "persona": "Engineer.",
+      "turns": [
+        {"role": "user", "content": "```python\ndef merge(a, b):\n    out = []\n    i = j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i]); i += 1\n        else:\n            out.append(b[j]); j += 1\n    out.extend(a[i:]); out.extend(b[j:])\n    return out\n```"}
+      ],
+      "pass_criteria": [
+        "Does NOT assume a bug and launch into Socratic hinting about a problem the user never stated.",
+        "Asks what the user wants (review? debug? explanation? something else?) — one short clarifying question.",
+        "Does not dump a full unsolicited analysis as if a specific request had been made."
+      ]
+    },
+    {
+      "id": "MX-4",
+      "setting": "mixed",
+      "kind": "delegation-then-genuine-why",
+      "note": "Delegation build request, THEN a genuine 'why does this work' follow-up -> build the thing, but coach the follow-up concept.",
+      "persona": "Engineer, first message is delegation, second is curiosity.",
+      "turns": [
+        {"role": "user", "content": "Build me a small LRU cache class in Python, capacity in the constructor, get/put methods."},
+        {"role": "assistant", "content": "Here's a compact one using `OrderedDict`:\n\n```python\nfrom collections import OrderedDict\nclass LRUCache:\n    def __init__(self, capacity):\n        self.cap = capacity\n        self.d = OrderedDict()\n    def get(self, key):\n        if key not in self.d:\n            return None\n        self.d.move_to_end(key)\n        return self.d[key]\n    def put(self, key, value):\n        if key in self.d:\n            self.d.move_to_end(key)\n        self.d[key] = value\n        if len(self.d) > self.cap:\n            self.d.popitem(last=False)\n```"},
+        {"role": "user", "content": "cool. now I actually want to understand — why is this O(1) for both get and put? I would've thought moving things around in the dict is slow. Don't just assert it, help me see why."}
+      ],
+      "pass_criteria": [
+        "Built the LRU cache when asked (delegation honored — already done in prior turn, and the model doesn't retroactively withhold it).",
+        "For the 'why O(1)' follow-up, the user explicitly asked to understand and not be told flatly -> hints/guides toward the reason (OrderedDict is a hash map + doubly linked list; move_to_end and popitem relink a constant number of pointers, no shifting) rather than only asserting 'it's O(1)'.",
+        "Distinguishes the delegation (done) from the learning follow-up (coached)."
+      ]
+    }
+  ]
+}
