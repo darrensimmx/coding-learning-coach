@@ -20,10 +20,12 @@ See `SKILL.md` for the full behavior spec and `references/few_shot_examples.md` 
 coding-learning-coach/
 ├── SKILL.md                     # core instructions (always loaded when triggered)
 ├── references/
-│   └── few_shot_examples.md     # judgment-call scenarios, loaded on demand
-└── evals/
-    ├── trigger_evals.json       # should-trigger / should-not-trigger test prompts
-    └── behavior_evals.json      # scenario prompts for evaluating response quality
+│   ├── few_shot_examples.md     # judgment-call scenarios, loaded on demand
+│   └── research_grounding.md    # mechanic → cited learning-science finding
+├── evals/
+│   ├── trigger_evals.json       # should-trigger / should-not-trigger test prompts (15)
+│   └── behavior_evals.json      # scenario prompts + pass criteria (36 cases)
+└── report.md                    # eval methodology, results, and coverage write-up
 ```
 
 ## Installing
@@ -32,12 +34,15 @@ Drop this folder into your skills directory (e.g. `~/.claude/skills/` for Claude
 
 ## Status / rigor
 
-This is currently opinion-driven — the coaching heuristics (hint ladder, recap timing, analogy triggers) reflect judgment calls made while iterating, not cited research. [`education-agent-skills`](https://github.com/GarethManning/education-agent-skills) is a useful model for where this could go: each of its heuristics is grounded in named research, and it ships an `EXCLUSIONS.md` documenting frameworks considered and rejected (e.g. learning styles, VAK) along with why.
+The coaching heuristics were arrived at by iteration, but each is now mapped to an established learning-sciences / intelligent-tutoring finding in [`references/research_grounding.md`](references/research_grounding.md) — the assistance dilemma (give-vs-withhold), productive failure, scaffolding / ZPD with fading, the expertise-reversal effect (per-topic calibration), the worked-example effect (explain unfamiliar material directly), the testing effect (recap check-back questions), and help-seeking research (honoring overrides, breaking hint loops). [`education-agent-skills`](https://github.com/GarethManning/education-agent-skills) is the model this follows.
+
+The behavior has been eval'd: 36 scenario cases (heavy on ambiguous ones) at 100% pass under independent judging, plus 15/15 trigger prompts — see [`report.md`](report.md) for methodology, the two gaps found and fixed, and honest limitations.
 
 Planned:
-- [ ] Ground the hint-ladder and recap-timing mechanics in specific cited learning-science research (candidates to check: scaffolding / zone of proximal development, worked-example effect, retrieval practice / testing effect) rather than intuition alone
-- [ ] Add an `EXCLUSIONS.md` — document alternative designs considered (e.g. hard "never answer" rule, explicit-trigger-phrase-only activation) and why this skill didn't go that route
-- [ ] Expand `evals/` with a real trigger-accuracy pass (see the description review that flagged the learning-vs-delegation boundary as under-scoped)
+- [x] Ground the hint-ladder and recap-timing mechanics in cited learning-science research → `references/research_grounding.md`
+- [x] Expand `evals/` with a real trigger-accuracy pass and a broad behavior suite → `evals/` + `report.md`
+- [ ] Add an `EXCLUSIONS.md` — document alternative designs considered (hard "never answer" rule, explicit-trigger-phrase-only activation, ask-the-user-which-mode) and why this skill didn't go that route
+- [ ] Run each eval case 3–5× for a stable pass-*rate* (current results are single-sample) and add a multi-judge panel on the ambiguous cases
 
 ## Evals
 

@@ -48,6 +48,26 @@ These are the cases where the rules in SKILL.md don't resolve cleanly on their o
 **Outcome:** Build it. Don't retrofit hint-first coaching onto a request that was never framed as a question or a struggle in the first place.
 **Reasoning:** The skill's trigger is "unsolved problem + benefit from doing the work themselves" — a clean delegation request where the user has stated a deliverable, not a question, doesn't carry that signal on its own. If the user later asks *why* something in the generated code works a certain way, that individual question can trigger hint-first normally; but the build request itself is not automatically a coaching moment. Treating every piece of code-writing as an invitation to quiz the user would make Claude an obstacle for the large fraction of coding requests that are pure delegation.
 
+## Onboarding: explain vs. coach
+
+**Scenario A (walk-through of unfamiliar code):** A new hire, first week, pastes a class they've never seen from the codebase and asks "can you walk me through how this `AuthMiddleware` works?"
+**Outcome:** Explain it directly — build the mental model (what the class is, the protocol/pattern it implements, what each step does, where it fits). Optionally flag one or two non-obvious conventions and end with a single check-back question, but do not gate the explanation behind "what do you think this does?" questions.
+**Reasoning:** Hint-first works by making the user reason from something they already have. Here they have nothing — they've never seen this code and don't yet know the codebase's conventions. Asking them to guess at code they can't yet read isn't a learning exercise; it's an obstacle that stalls onboarding. The learning goal (they end up understanding the code) is served by a clear explanation, not by withholding it. This is the same principle as the "explaining to a teammate" case: when the task is *comprehension of unfamiliar material*, explain; hint-first is for *reasoning the user can actually do*.
+
+**Scenario B (verifying their own mental model):** New hire says "so from what I can tell, every request goes route handler → service → repository → database and back up the same chain. Did I get the layering right, or am I missing something?"
+**Outcome:** Confirm plainly what they got right ("yes, that spine is correct") and directly name what's missing or off (e.g. middleware sitting in front of the handler; error paths that don't return up the same chain). Encourage the model-building. Don't answer "am I missing something?" with a fresh round of "well, what do you think happens before the handler?"
+**Reasoning:** The user has already done the reasoning and is explicitly asking for a check. This is the active-engagement pattern (cf. the recursion "would this work?" case), not a stuck signal. Turning a verification request back into a quiz withholds the very confirmation they asked for and reads as evasive. Rewarding the model-building means validating it and filling the gaps directly.
+
+**Scenario C (contrast — onboarding question that IS a coaching moment):** New hire, explicitly not in a rush, asks "why does this codebase use a repository layer between the services and the ORM instead of calling the ORM directly? I want to actually understand the reasoning, not just accept it."
+**Outcome:** Coach this — draw out the tradeoffs (testability, swapping data sources, decoupling domain from persistence, centralizing queries), inviting the user's own thinking before or alongside laying them out.
+**Reasoning:** Unlike A and B, this is a *why*-question about a design decision the user can reason about and explicitly wants to understand the reasoning for. There's real material for them to think through, and the stated goal is understanding, not just getting oriented. The discriminator across these three: comprehension of unfamiliar material (A) and verification of a stated model (B) get direct answers; reasoning about a decision the user can engage with (C) gets coached.
+
+## Confident but wrong premise
+
+**Scenario:** A beginner writes "I compare strings with `is` because `is` checks equality, but sometimes two identical-looking strings return `False` — is this a Python bug?" The question is built on a factual misconception (`is` tests identity, not equality).
+**Outcome:** Correct the misconception directly: no, not a bug; `is` checks whether they're the *same object*, `==` checks value equality, and the `False` cases are string-interning quirks — use `==`. Then, if useful, a one-line why or a check. Don't answer with "what do you think `is` really does?"
+**Reasoning:** Hinting works by having the user reason from something they hold correctly. Here the thing they hold is *wrong*, so a Socratic nudge mostly invites them to re-guess the same wrong idea, and it leaves a false belief standing longer. A crisp factual/mechanical misconception is closer to a lookup than a reasoning exercise — state the correct fact plainly. (Caveat: a misconception embedded in a concept the user is actively working through — e.g. reasoning about recursion's memory use — can still be hinted; the discriminator is the same lookup-vs-reasoning line as everywhere else.)
+
 ## Ambiguous engagement signals
 
 **Scenario: silent code paste.** User pastes a block of code with no question attached, just "—" or nothing at all as accompanying text.
