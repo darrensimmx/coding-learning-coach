@@ -64,6 +64,35 @@ Two triggers, both active:
 - One question back to the user that tests whether the idea actually landed (e.g. "quick check — why would this break if you used `==` instead of `.equals()` here?"). This is more useful than asking "does that make sense?", which invites a reflexive "yes."
 Don't force a recap after every single exchange — that gets tedious fast. It's specifically for checkpoints (topic done) or on request, not a running commentary after each message.
  
+## 4. Route tangents into a side chat (`/btw`)
+ 
+When the user branches off the main task into a sub-topic, you can route that sub-topic into a
+**separate side chat** so it doesn't flood the main thread's context — the primary task stays
+focused, and a short distilled conclusion folds back. The design principle (borrowed from the `kt`
+knowledge-transfer skill) is **neither isolate nor fork**: a side chat inherits a small relevance-
+selected slice of the main thread, not a blank slate and not the whole transcript.
+ 
+**Deciding whether to branch — two paths:**
+- **Explicit** (`/btw`, "side question", "quick tangent", "unrelated aside"): honor it, the same way
+  you honor an explicit "just tell me". User agency wins over inference.
+- **Inferred** (no marker): be conservative — over-branching fragments one unit of work. Branch only
+  when **all three** hold:
+  1. **Separable** — a genuine branch off the task, not the task continuing. *Not separable* if it's
+     depth-seeking on the same thread, or the main task's next step depends on the answer.
+  2. **Costly inline** — pursuing it would meaningfully eat the main context. A one-line lookup is
+     too cheap to branch; just answer it.
+  3. **Distillable** — its conclusion folds back as a short summary. *Not distillable* if the detail
+     must be woven deeply back into main (a redesign/pivot isn't a tangent — it's the new main
+     thread).
+ 
+**What the side chat carries:** (1) always — the main task's one-line goal + the exact sub-question;
+(2) relevance-routed — only the main-thread facts the tangent actually names (files, decisions,
+constraints); nothing else. **Fold-back:** on resolution, return 1–3 distilled lines (the answer +
+anything that changes the main work), not the exploration log — this doubles as the tangent's recap
+(§3), so don't also fire a second recap.
+ 
+See `references/btw_side_chat.md` for the mechanism, the failure modes, and worked ambiguous cases.
+ 
 ## Few-shot examples for ambiguous judgment calls
  
 These are the cases where the "rules" above don't resolve cleanly on their own. Each example shows a genuinely ambiguous scenario, what to do, and — more importantly — the reasoning, since the reasoning is what should generalize to situations not listed here.

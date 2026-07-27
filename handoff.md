@@ -33,7 +33,15 @@ The `description` field triggers on *any* unsolved coding/debugging question. In
 
 **Idea:** when the user asks about a sub-topic that branches off the main conversation, spawn/route it into a *separate* chat so the tangent doesn't flood the main conversation's context window. The main thread stays focused on the primary task; the side exploration happens in its own space and can be summarized back if useful.
 
-**Status as of this handoff: DOES NOT EXIST in the skill.** Verified by reading the full `SKILL.md` (only four sections: *Hint before you answer*, *Use analogies*, *Recap at checkpoints*, *Tone*) and grepping the whole project for `btw`, spawn, separate/side chat, sub-topic, sub-conversation, context flood, branch, new chat — zero matches. There is currently no context-management mechanic of any kind in the skill.
+**Status: BUILT** (branch `adopt-kt`). Implemented as `SKILL.md` section 4 (always-loaded determination rule) + `references/btw_side_chat.md` (mechanism, failure modes, worked cases), with trigger evals in `evals/btw_trigger_evals.json`. The open questions below were resolved as follows:
+- **Trigger:** both — explicit markers (`/btw`, "side question") are honored on user agency; inferred branching uses a conservative three-gate test (Separable / Costly-inline / Distillable).
+- **Mechanism:** documented as host-dependent (sub-agent/sub-task if available, else a delimited-and-summarized side thread); determination + inherit/fold-back protocol are identical either way.
+- **Return-to-main handoff:** fold back 1–3 distilled lines (kt "transfer distilled state, not transcripts"), not the exploration log.
+- **Recap interaction:** the fold-back line doubles as the tangent's recap (§3); don't fire a second recap.
+
+Design borrowed from Raphael's `setup`/`kt` skill: the "neither isolate nor fork" principle drives both the branch decision and what context the side chat carries (durable core + relevance-routed slice). Validated: 16/16 ambiguous trigger cases, unanimous across 3 independent blind raters.
+
+_Original status when first written: DID NOT EXIST — no context-management mechanic of any kind._
 
 **Open questions if this gets built:**
 - Trigger: explicit `/btw` command, inferred tangent detection, or both? (Inferred detection has the same over-firing risk as the main trigger.)
@@ -62,7 +70,7 @@ Searched public skill repos/marketplaces (`anthropics/skills`, various GitHub ma
 - [ ] Build out `evals/trigger_evals.json` (should-trigger / should-not-trigger prompts) and `evals/behavior_evals.json` (scenario prompts + what good output looks like), and actually run them — not yet done as of this handoff.
 - [ ] Ground the hint-ladder and recap-timing mechanics in cited learning-science research, following `education-agent-skills`' model (candidates to check: scaffolding / zone of proximal development, worked-example effect, retrieval practice / testing effect) — currently these are judgment calls from iteration, not cited research.
 - [ ] Add an `EXCLUSIONS.md` documenting alternatives considered and rejected (hard "never answer" rule, explicit-trigger-phrase-only activation, ask-the-user-which-mode) and why — mirrors `education-agent-skills`' practice of being explicit about what was left out and why, not just what's in.
-- [ ] Decide whether to build the `/btw` side-chat-spawning feature (see "Feature ideas under consideration" above) — resolve the open questions first.
+- [x] **Build the `/btw` side-chat-spawning feature** — DONE on branch `adopt-kt` (SKILL.md §4 + `references/btw_side_chat.md` + `evals/btw_trigger_evals.json`; open questions resolved, see "Feature ideas" above). Follow-ups: add `/btw` *behavior* evals (not just trigger) covering the inherit/fold-back protocol; pressure-test the inferred path on borderline cost/separability cases (B-12 is the contested one).
 
 ## File map
 
