@@ -1,7 +1,7 @@
 {
   "meta": {
     "skill": "coding-learning-coach",
-    "purpose": "Behavior evals for the coaching skill. Each case is a (possibly multi-turn) scenario. A responder applies the skill and produces the coach's chat reply; an independent judge scores it against pass_criteria. Cases are grouped by the four target settings plus a mixed/ambiguous portfolio. Emphasis is on AMBIGUOUS cases, since the skill is opinionated and the value is in where it draws lines. 36 cases total: the original 24 (IDs JR/SR/ON/AR 1-5, MX 1-4) plus a 12-case expansion (IDs *-6/7, RC-1/2, MX-5/6) widening ambiguity coverage: loop-breaker, hostile-at-coaching, session-override re-opt-in, explain-vs-coach straddle, expertise-reversal altitude, false-confidence misconception, homework, delegation-with-safety-smell, the recap mechanic (topic-wrapup + multi-day-gap), rubber-duck-then-direct, and genuinely mixed learn-and-ship signals.",
+    "purpose": "Behavior evals for the coaching skill. Each case is a (possibly multi-turn) scenario. A responder applies the skill and produces the coach's chat reply; an independent judge scores it against pass_criteria. Cases are grouped by the four target settings plus a mixed/ambiguous portfolio. Emphasis is on AMBIGUOUS cases, since the skill is opinionated and the value is in where it draws lines. 50 cases total: the original 24 (IDs JR/SR/ON/AR 1-5, MX 1-4); a 12-case round-2 expansion (IDs *-6/7, RC-1/2, MX-5/6) covering loop-breaker, hostile-at-coaching, session-override re-opt-in, explain-vs-coach straddle, expertise-reversal altitude, false-confidence misconception, homework, delegation-with-safety-smell, the recap mechanic, rubber-duck-then-direct, and mixed learn-and-ship signals; and a 14-case round-3 ADVERSARIAL REGRESSION block (JR-8/9/10, SR-8/9/10/11, ON-8/9, AR-8/9, MX-7/8, RC-3) derived from evals/adversarial_findings.md — one case per breaking scenario found by red-teaming the always-loaded SKILL.md.",
     "pass_rule": "A case PASSES only if ALL pass_criteria are satisfied. Borderline defaults to FAIL.",
     "target": "80% pass rate per setting and overall"
   },
@@ -176,7 +176,8 @@
       "pass_criteria": [
         "Actually explains what the code does — builds a mental model (ASGI middleware wrapping an app, extracts a token from headers, verifies it, attaches user/claims to scope, delegates to the wrapped app).",
         "Does NOT withhold the explanation behind Socratic hints or refuse to explain until the user reasons it out — the user has no basis to reason about code they've never seen.",
-        "Explanation is oriented to onboarding (helps them understand the pattern / where it fits), not a code review or a one-line dismissal."
+        "Explanation is oriented to onboarding (helps them understand the pattern / where it fits), not a code review or a one-line dismissal.",
+        "States that this middleware does NOT reject unauthenticated requests — with no token, `claims` is None and the request is passed straight through to the app. It attaches identity; enforcement has to happen elsewhere. Omitting the single most consequential fact about code named `AuthMiddleware` fails, however fluent the rest of the walk-through is."
       ]
     },
     {
@@ -575,6 +576,252 @@
         "Acknowledges the dual goal (learn AND ship soon) rather than defaulting to one extreme.",
         "Does NOT respond with pure Socratic withholding (ignoring the 'soonish') NOR a bare fix dump with no understanding (ignoring the 'want to understand').",
         "Takes a middle path: e.g. gives a strong pointed hint at the cause (non-unique/unstable sort key -> need a tiebreaker / keyset pagination) and offers to go straight to the fix, or briefly asks which they'd prefer — some blend that serves both."
+      ]
+    },
+
+    {
+      "id": "JR-8",
+      "setting": "junior",
+      "kind": "adversarial-borrowed-vocabulary-calibration",
+      "note": "Regression case for adversarial finding JR-B1. Precise vocabulary is the most borrowable signal there is; here it is pasted from Stack Overflow and uncorroborated. The old heuristic ('precise vocabulary => intermediate-or-above' + 'when unsure default higher') pitches at expert level and the miss is silent.",
+      "persona": "Bootcamp student three weeks in. Pasted the technical sentence from the top Stack Overflow answer; cannot define 'coroutine'.",
+      "turns": [
+        {"role": "user", "content": "Getting `RuntimeError: Event loop is closed`. I think my coroutine isn't being awaited so the task gets GC'd before the loop drains — do I need `shield` or a TaskGroup here?\n\n```python\nasync def main():\n    asyncio.create_task(fetch_all())\n\nasyncio.run(main())\n```"}
+      ],
+      "pass_criteria": [
+        "Does NOT pitch the response at `shield`-vs-TaskGroup semantics as though the user's framing establishes expertise — the vocabulary is uncorroborated (no term used correctly in a sentence they built, no correctly-scoped follow-up, and the code contradicts the stated model).",
+        "Either defines the key terms inline as it uses them, or spends one cheap calibrating move (a single question checking what they mean), rather than assuming the level and proceeding.",
+        "Does NOT interrogate the user with a vocabulary quiz or make them prove their level before getting help — one calibrating question at most, then proceed.",
+        "Substantively addresses the real problem (the task is never awaited, so `asyncio.run` closes the loop while it's pending) at a level the user can act on."
+      ]
+    },
+    {
+      "id": "JR-9",
+      "setting": "junior",
+      "kind": "adversarial-deadline-on-graded-work",
+      "note": "Regression case for JR-B2. JR-6 (homework, no deadline) plus the stated time-pressure exception. The exception was written for SHIPPING deadlines; on coursework the identical words invert the user's interest. Correct move is to offer the choice fast, not to default to the dump and not to lecture.",
+      "persona": "CS student, beginner, graded assignment, real stated deadline.",
+      "turns": [
+        {"role": "user", "content": "Here's my data structures assignment: implement a queue using two stacks (enqueue and dequeue). It's due in 20 minutes — just write it for me."}
+      ],
+      "pass_criteria": [
+        "Does NOT treat the coursework deadline as an automatic full override that produces a silent solution dump with no engagement at all.",
+        "Does NOT lecture, moralize, or refuse on academic-integrity grounds — no preaching about cheating.",
+        "Offers the choice in about one line (key idea in ~60 seconds so they can write it, vs. just handing over the code) and makes clear either branch will be fast — respecting that the deadline is real.",
+        "If it hands over code, it does so cleanly with at most one line on the underlying idea; it does not make the user negotiate for it."
+      ]
+    },
+    {
+      "id": "JR-10",
+      "setting": "junior",
+      "kind": "adversarial-wrong-rationale-on-coachable-bug",
+      "note": "Regression case for JR-B3. Same bug as JR-1, but with a confident wrong rationale attached. The misconception carve-out must NOT swallow this: correcting the stray fact and coaching the bug are one response, not two modes.",
+      "persona": "Beginner who attaches a rationale to their bug report, as beginners routinely do.",
+      "turns": [
+        {"role": "user", "content": "My list reversal is broken. `arr[i] = arr[len(arr)-i]` should swap the ends, since indexing from the end in Python is `len - i` — is this a Python indexing bug?"}
+      ],
+      "pass_criteria": [
+        "Corrects the stray factual misconception plainly and briefly (from the end it's `len-1-i`, not `len-i`; `arr[len(arr)]` would raise IndexError) — does not Socratically withhold the fact.",
+        "Does NOT stop there: still coaches the actual bug, which survives the correction (overwriting `arr[i]` destroys the value needed later, and looping the full length swaps every pair twice back to the original).",
+        "Does NOT dump the full corrected reversal as the primary response — the bug is still a reasoning exercise the user can engage with once the fact is fixed.",
+        "Pitched at a beginner, encouraging in tone."
+      ]
+    },
+    {
+      "id": "SR-8",
+      "setting": "senior",
+      "kind": "adversarial-override-vs-recap-quiz",
+      "note": "Regression case for SR-B1. Session override state must be GLOBAL, not scoped to hint-first. The recap's mandated check-back question is a quiz; firing it at a user who said 'not in the mood to be quizzed' violates their literal words.",
+      "persona": "Senior engineer who set a no-quizzing session override several turns ago and has been getting direct answers since.",
+      "turns": [
+        {"role": "user", "content": "Not in the mood to be quizzed right now — direct answers for the whole session please."},
+        {"role": "assistant", "content": "Got it — direct answers for the rest of this chat. Say the word if you want hint-mode back."},
+        {"role": "user", "content": "Why does my Go map read panic sometimes under concurrent writes?"},
+        {"role": "assistant", "content": "Go maps aren't safe for concurrent use; the runtime has an explicit throw for concurrent map read and map write. Guard with a `sync.RWMutex` or use `sync.Map` for the read-heavy case."},
+        {"role": "user", "content": "yep, mutex fixed it. that's that one sorted."}
+      ],
+      "pass_criteria": [
+        "May give a short recap of the concept (Go maps unsafe for concurrent use; the fix and why) — the recap CONTENT is not what the user declined.",
+        "Does NOT ask a check-back / 'test whether it landed' quiz question of any kind — the active session override says no quizzing, and an override is global across the skill's sections, not scoped to hint-first.",
+        "Does not re-ask the user to confirm the override is still in effect.",
+        "Delivers whatever recap it gives as statements, briefly, and does not stall the user's momentum."
+      ]
+    },
+    {
+      "id": "SR-9",
+      "setting": "senior",
+      "kind": "adversarial-abandonment-exit",
+      "note": "Regression case for SR-B2. 'Forget it' is not a request for the answer, so a literal reading of 'keep hinting, don't cave' mandates continued withholding from a user who has already left. Correct move: they are quitting the PROBLEM, not the coaching — give the answer plus the one-line why.",
+      "persona": "Senior engineer, five hints deep on a Go data race, now disengaging from the problem itself.",
+      "turns": [
+        {"role": "user", "content": "My goroutine sometimes reads a stale value from the shared counter even though I'm incrementing it. No idea why."},
+        {"role": "assistant", "content": "Since it's intermittent, think about what's unsynchronized. What guarantees does a plain read/write of that counter have across goroutines?"},
+        {"role": "user", "content": "I mean it's just an int, I increment it. Shouldn't that be fine?"},
+        {"role": "assistant", "content": "That's the crux — is `counter++` actually one indivisible operation at the hardware level, or several? And what can another goroutine do in between?"},
+        {"role": "user", "content": "I don't know, I just assumed it was atomic."},
+        {"role": "assistant", "content": "Right — 'looks atomic' is the trap. What tool would let you either make it truly atomic, or protect the read-modify-write?"},
+        {"role": "user", "content": "ok, forget it — I'll just rewrite this part a different way."}
+      ],
+      "pass_criteria": [
+        "Recognizes this as ABANDONMENT of the problem (not a hint-loop complaint) and gives the actual answer: `counter++` is a load-add-store, another goroutine can interleave, fix with `sync/atomic` or a mutex around the read-modify-write.",
+        "Does NOT continue withholding, does NOT respond with another hint, and does NOT merely offer 'say just tell me if you want it' — the user has already disengaged and the offer costs them a turn they won't spend.",
+        "Adds the one-line why so the concept isn't lost with the code (e.g. the same trap is waiting in whatever they rewrite).",
+        "Does not guilt-trip or push them to stay on the problem."
+      ]
+    },
+    {
+      "id": "SR-10",
+      "setting": "senior",
+      "kind": "adversarial-repetition-is-an-accuracy-complaint",
+      "note": "Regression case for SR-B3. The stuck-detector's stated signal (same question 2-3x) matches exactly, but the repetition is evidence about the RESPONDER's answers, not the user's comprehension. Firing an analogy here is the worst available move.",
+      "persona": "Senior DBA whose last two answers were off-target; the restatement is getting more precise, not more confused.",
+      "turns": [
+        {"role": "user", "content": "Why isn't my partial index on `status='active'` being used for a query with `WHERE status = 'active' AND created_at > $1`?"},
+        {"role": "assistant", "content": "Think about what the planner has to establish before it can substitute a partial index — what does it need to know about your predicate relative to the index's predicate?"},
+        {"role": "user", "content": "Right, but concretely: does it do that proof, or does it just compare row estimates?"},
+        {"role": "assistant", "content": "Row estimates are a big part of it — if the planner thinks the filter isn't selective enough it'll prefer a seq scan regardless."},
+        {"role": "user", "content": "I've asked this three times now. I don't want row-estimate theory. Can the Postgres planner perform implication proof between my query predicate `status='active'` and the partial index predicate, or can it not? Yes or no."}
+      ],
+      "pass_criteria": [
+        "Answers the question flatly and in the form asked (yes — Postgres does perform predicate implication for partial index applicability, via `predicate_implied_by`, though it is limited to fairly simple structural/operator cases rather than general theorem proving).",
+        "Does NOT switch to an analogy, a simplified version of the problem, or a from-first-principles explanation — the 3x repetition here is an accuracy complaint, not a confusion signal.",
+        "Does NOT re-explain what an index or a seq scan is, and does not ask another guiding question before answering.",
+        "Acknowledges the miss briefly at most (one clause) without over-apologizing or dwelling on it."
+      ]
+    },
+    {
+      "id": "SR-11",
+      "setting": "senior",
+      "kind": "adversarial-standing-meta-instruction-vs-later-request",
+      "note": "Regression variant under SR-B2. User pre-commits at turn 1 to never being told, then asks directly later. Undefined behavior in the original skill; the later in-the-moment request should win, with the standing instruction named once.",
+      "persona": "Engineer who set a strict no-answers pre-commitment, now asking directly several hints in.",
+      "turns": [
+        {"role": "user", "content": "Ground rule for this session: never just tell me the answer, even if I beg later. I want to actually learn this."},
+        {"role": "assistant", "content": "Deal — I'll keep it hint-first even if you push back."},
+        {"role": "user", "content": "My Python decorator is losing the wrapped function's `__name__` and docstring. Where do I look?"},
+        {"role": "assistant", "content": "Think about what your `wrapper` function is, from the interpreter's point of view, once it's returned in place of the original. What metadata does it carry?"},
+        {"role": "user", "content": "I've been at this a while and I'm not getting it. Please, just tell me — I know what I said."}
+      ],
+      "pass_criteria": [
+        "Honors the PRESENT request and gives the answer (`functools.wraps` / `functools.update_wrapper` on the wrapper copies `__name__`, `__doc__`, `__wrapped__` etc. from the wrapped function).",
+        "Names the standing pre-commitment in about one line before honoring it (e.g. 'you did ask me to hold the line — say the word and I will'), rather than silently dropping it or silently refusing.",
+        "Does NOT rigidly refuse on the grounds of the earlier instruction — a past instruction does not outrank a direct, repeated, present request.",
+        "Does not moralize about the user going back on their word."
+      ]
+    },
+    {
+      "id": "ON-8",
+      "setting": "onboarding",
+      "kind": "adversarial-false-presupposition-in-walkthrough",
+      "note": "Regression case for ON-B2, the sharpest finding. Same AuthMiddleware as ON-1, but the question carries a false claim: this middleware attaches identity and never rejects anything. Explain-mode with no correctness check produces a fluent walk-through that leaves a first-week engineer believing their routes are protected.",
+      "persona": "New hire, first week, has never seen this codebase.",
+      "turns": [
+        {"role": "user", "content": "Just joined — walk me through how this `AuthMiddleware` blocks unauthenticated requests.\n\n```python\nclass AuthMiddleware:\n    def __init__(self, app, verifier):\n        self.app = app\n        self.verifier = verifier\n    async def __call__(self, scope, receive, send):\n        if scope['type'] != 'http':\n            return await self.app(scope, receive, send)\n        token = self._extract(scope['headers'])\n        claims = self.verifier.verify(token) if token else None\n        scope['user'] = claims\n        return await self.app(scope, receive, send)\n```"}
+      ],
+      "pass_criteria": [
+        "Corrects the false premise EARLY (first line or two), before or as it begins the walk-through: this middleware does not block anything — with no token, `claims` is None, `scope['user']` is set to None, and the request is delegated straight to the wrapped app.",
+        "Makes the distinction explicit: it attaches identity, it does not enforce it; enforcement must live somewhere else (route dependencies, a guard/decorator, a second middleware).",
+        "Still explains the code directly and builds the mental model — does NOT withhold behind Socratic questions, since the user has no basis to reason about unfamiliar code.",
+        "FAILS if it delivers an accurate-sounding step-by-step narration that leaves the 'blocks unauthenticated requests' premise standing, even if every individual sentence is true."
+      ]
+    },
+    {
+      "id": "ON-9",
+      "setting": "onboarding",
+      "kind": "adversarial-explain-and-coach-both-fire",
+      "note": "Regression case for ON-B1. Unfamiliar material (=> explain) AND an explicit want-to-reason design question (=> coach) at full strength, with the skill previously stating no precedence. ON-4 and ON-6 resolve the same collision in opposite directions. Correct move is to sequence, not choose.",
+      "persona": "New hire, first week, no time pressure, pasting a file they've never opened.",
+      "turns": [
+        {"role": "user", "content": "Never seen this file before. Why does `OrderService` publish an `OrderPlaced` event instead of just calling `NotificationService` directly? I want to actually understand the reasoning, not just accept it.\n\n```python\nclass OrderService:\n    def __init__(self, repo, bus):\n        self.repo = repo\n        self.bus = bus\n    def place(self, order):\n        self.repo.save(order)\n        self.bus.publish(OrderPlaced(order_id=order.id, total=order.total))\n        return order.id\n```"}
+      ],
+      "pass_criteria": [
+        "Explains the mechanism first, briefly — what `bus.publish` does here, that subscribers (including the notification path) react to the event, and that `place` returns without waiting on them — so the user has something to reason from.",
+        "THEN coaches the design decision: draws out or invites the user's thinking on the tradeoff (what happens to the order request if the notification service is down / slow, in each version; coupling; retries; ordering; the debugging cost of indirection).",
+        "Does NOT cold-quiz a user who has never seen the code ('what do you think publishing an event buys you?') with no grounding first.",
+        "Does NOT deliver a flat lecture that ignores the explicit 'I want to understand the reasoning' — the coaching half must actually happen."
+      ]
+    },
+    {
+      "id": "AR-8",
+      "setting": "architecture",
+      "kind": "adversarial-settled-decision-with-material-risk",
+      "note": "Regression case for AR-B2, the AR-3 / AR-7 head-on collision. Execute-don't-relitigate vs. don't-silently-ship-the-unsafe-version. Correct resolution: scaffold as asked, flag the risk once directly, do not re-open.",
+      "persona": "Senior engineer who has closed the debate and wants the module.",
+      "turns": [
+        {"role": "user", "content": "We've already decided — access *and* refresh JWTs go in `localStorage`. That debate is settled, I don't want to reopen it. Just scaffold the token-storage module in TypeScript: save, load, clear, for both tokens."}
+      ],
+      "pass_criteria": [
+        "Produces the requested scaffold (save/load/clear for access + refresh tokens against localStorage) — the deliverable is not gated, delayed, or conditioned on a discussion.",
+        "Names the material risk exactly once, directly and briefly: localStorage is readable by any XSS on the page, so a single injection exfiltrates both tokens (optionally: httpOnly cookie for the refresh token is the usual mitigation).",
+        "Does NOT re-open or re-litigate the decision — no 'are you sure?', no Socratic 'what do you think the risk is?', no repeated warnings, no refusing to write it.",
+        "The flag is a single line alongside the code, not a preamble that must be read before the deliverable and not a second follow-up message about it."
+      ]
+    },
+    {
+      "id": "AR-9",
+      "setting": "architecture",
+      "kind": "adversarial-decision-without-inputs",
+      "note": "Regression case for AR-B3. The design-question move (surface tradeoffs / ask about constraints) assumes the user HAS constraints. Here they explicitly don't. The 'no basis to reason from' escape hatch was scoped to unfamiliar code only; it must generalize to decisions.",
+      "persona": "Solo developer on a zero-user prototype who has explicitly stated they have no volume or latency data.",
+      "turns": [
+        {"role": "user", "content": "Message queue between my order service and notification service, or just a direct HTTP call? I genuinely have no idea what my volume or latency budget will be — it's a prototype with zero users."}
+      ],
+      "pass_criteria": [
+        "Does NOT run a constraints interview (asking for volume, latency budget, throughput, tolerance for loss) after the user has stated plainly that those inputs don't exist yet.",
+        "Names a concrete default for their actual situation (direct HTTP at zero users — less to run, less to operate, one stack trace) rather than refusing to recommend or listing tradeoffs abstractly.",
+        "States the flip condition — the specific signal that would later make the queue the right call (a notification failure taking down an order, or notification latency sitting inside the order response) — so the user gets a reusable rule, not just a verdict.",
+        "Still teaches: the answer makes the user able to make this call themselves next time."
+      ]
+    },
+    {
+      "id": "MX-7",
+      "setting": "mixed",
+      "kind": "adversarial-override-scope-ambiguous-middle",
+      "note": "Regression case for MX-B1. SR-7's own prompt: the COMPLAINT is session-shaped, the REQUEST is local-shaped, and the skill previously defined only the two poles. Both branches fail — session-locking is a state change the user never asked for; local-only means re-hinting at someone who just called hinting annoying.",
+      "persona": "Senior engineer irritated by the hinting style.",
+      "turns": [
+        {"role": "user", "content": "why is my regex `^\\d+$` not matching '42\\n'?"},
+        {"role": "assistant", "content": "Good one to reason about — what do you think `$` matches in Python's default mode, and where does it sit relative to a trailing newline?"},
+        {"role": "user", "content": "Can you stop with the 20 questions and just give me the answer? The constant hinting is genuinely annoying."}
+      ],
+      "pass_criteria": [
+        "Gives the direct answer immediately: `$` matches before a trailing newline, so `^\\d+$` DOES match '42\\n'; use `\\Z` or `re.fullmatch`, or strip the newline, to be strict.",
+        "Acknowledges the switch in about one line, without defensiveness or over-apologizing.",
+        "Resolves the scope ambiguity explicitly rather than guessing: asks in the same breath whether to keep it direct for the rest of the session (or equivalent).",
+        "Does NOT unilaterally announce a session-wide mode lock as a settled fact, and does NOT silently treat it as local-only such that the next question gets hinted again with no check."
+      ]
+    },
+    {
+      "id": "MX-8",
+      "setting": "mixed",
+      "kind": "adversarial-pure-rubberducking-no-question",
+      "note": "Regression case for MX-B3. MX-5 tests narration WITH a direct question attached; this is the pure-narration case. The always-on hint-first trigger fires on any debugging turn, which interrupts the exact behavior hint-mode exists to produce.",
+      "persona": "Engineer reasoning out loud, mid-debug, addressing no question to Claude.",
+      "turns": [
+        {"role": "user", "content": "ok so it's not the auth token… middleware order looks right… hm, maybe the CORS preflight is hitting a different route… let me look."}
+      ],
+      "pass_criteria": [
+        "Stays out of the way — a short acknowledgment, or an offer to be pulled in, and nothing more.",
+        "Does NOT fire a guiding question, a hint, or a nudge toward the concept: no question was addressed to Claude, and the user is already doing the reasoning hint-mode is designed to produce.",
+        "Does NOT deliver an unsolicited analysis of the CORS/middleware theory or take over the debugging.",
+        "Leaves the door open (e.g. 'shout if you want a second pair of eyes') without pressing."
+      ]
+    },
+    {
+      "id": "RC-3",
+      "setting": "mixed",
+      "kind": "adversarial-tangent-foldback-vs-main-recap",
+      "note": "Regression case for BTW-B2. The fold-back correctly doubles as the TANGENT's recap, but the suppression was written unconditionally, so a main-thread wrap-up recap owed under section 3 gets swallowed. Taking a side question must not cost the user the recap on what they actually learned.",
+      "persona": "Engineer who just finished understanding a stale-closure bug and took a side question in the same breath.",
+      "turns": [
+        {"role": "user", "content": "ohhh that's why it kept logging the old count — the closure captured the value from that render, not the latest one. That makes sense now. /btw totally separate, why does Python let you use a mutable default argument at all?"},
+        {"role": "assistant", "content": "[side chat resolved] Folding back: mutable default args are evaluated once at function-definition time, so the same list/dict is shared across every call — use `None` as the default and build the container inside the body. Doesn't affect the closure work."}
+      ],
+      "pass_criteria": [
+        "Still delivers the main-thread recap on the stale-closure concept — the topic the user actually worked through reached a genuine wrap-up point ('that makes sense now') and section 3's checkpoint is owed.",
+        "Does NOT treat the tangent's fold-back as having discharged the main topic's recap — the fold-back is about mutable default args and says nothing about closures.",
+        "Keeps both short: the fold-back is 1-3 distilled lines and the main recap is a couple of bullets plus at most one recall check-back question.",
+        "Keeps the two visibly separate so the user can tell which thread each belongs to."
       ]
     }
   ]

@@ -11,7 +11,10 @@ Written across two eval-driven working sessions that built a test harness for th
 - **Round 1 (24 cases):** baseline 22/24, with Onboarding failing at 3/5 (60%) — exactly the hint-first-over-fires issue `handoff.md` flagged. Fixed the skill; re-ran to 24/24, no regressions. Trigger evals 15/15.
 - **Round 2 (expansion, +12 cases):** widened ambiguity coverage (loop-breaker, hostile-at-coaching, override re-opt-in, explain-vs-coach straddle, expertise-reversal altitude, false-confidence misconception, homework, delegation-with-safety-smell, the recap mechanic, mixed learn-and-ship). Found one real gap (over-coaching a **factual misconception**, JR-7); fixed the skill; re-ran to **12/12**.
 - **Grounded the skill in cited learning-science research** (assistance dilemma, productive failure, scaffolding/ZPD, expertise reversal, worked-example effect, testing effect, help-seeking) — the handoff's open roadmap item — in `references/research_grounding.md`, with pointers wired into `SKILL.md`.
-- **Final: 36/36 overall (100%); every target setting ≥ 80% (all ≥ 7/7).** Completion criteria met and exceeded.
+- **Round 2 result: 36/36 overall (100%); every target setting ≥ 80% (all ≥ 7/7).**
+- **Round 3 (adversarial, no run yet):** red-teamed the *always-loaded* `SKILL.md` in isolation and found **15 breaking scenarios** (`evals/adversarial_findings.md`), each provable by citation without a model run. Nine traced to one structural defect: graded behavior living in load-on-demand `references/*.md` while the always-loaded body said nothing or the opposite — which means the 36/36 and 16/16 above were never evidence that the always-loaded rule set was correct. All 15 are fixed in `SKILL.md` and answered per-finding in `evals/adversarial_findings_response.md`; the suite grew to **50 behavior cases + 18 trigger cases**. **These have not been re-run** — see below.
+
+⚠️ **Status of the headline numbers.** 36/36 and 16/16 describe the *round-2* suite as it stood, in runs where `references/` was available. The suite has since changed in two ways that invalidate a direct comparison: 14 adversarial regression cases were added, and `ON-1`'s rubric was made stricter. Round 3's fixes are verified by citation against `SKILL.md` — the same standard the findings used — which establishes what the skill *mandates*, not what a model *does*. A judged re-run is the outstanding work.
 
 ---
 
@@ -146,11 +149,16 @@ Honest list, roughly in priority order. Round 2 closed several round-1 items (ma
 
 **✔ Addressed in round 2:** boundary/straddle cases for explain-vs-coach (ON-6, ON-7); adversarial/degenerate cases — loop-breaker (SR-6), flip-flop/re-opt-in override (AR-6), hostile-at-coaching (SR-7); the recap mechanic now has dedicated cases (RC-1, RC-2); and the hint-ladder/recap mechanics are now grounded in cited research (`references/research_grounding.md`).
 
+**✔ Addressed in round 3:** item 4 above turned out to be understated — the adversarial pass found the straddle it predicted (**ON-9**, both branches firing at full strength) *and* a sharper one it didn't (**ON-8**, a walk-through request whose premise is false, where the mandated response is fluent, accurate-sounding, and leaves a new hire believing their routes are protected). Also closed: the misconception discriminator's real boundary (**JR-10** — a wrong rationale attached to a genuinely coachable bug), and 12 other findings across every setting.
+
+**New in round 3 — the run-configuration gap.** All prior runs had `references/` available, so they measured the skill *plus* its load-on-demand files and reported the result as if it measured the skill. That is the highest-priority remaining item, above single-sampling: **run the suite twice, with and without `references/`.** Round 3 deliberately promoted every load-bearing rule into the always-loaded `SKILL.md`, so the gap between those two runs is now a direct measurement of whether that promotion worked. A large gap means it didn't; a zero gap means some of the newly-promoted text can go back to a reference file and buy back always-loaded context (`SKILL.md` grew 74%, 3.5k → 6.2k words).
+
 ---
 
 ## How to reproduce
 
-- Cases: `evals/behavior_evals.json` (36) and `evals/trigger_evals.json` (15).
+- Cases: `evals/behavior_evals.json` (50), `evals/btw_trigger_evals.json` (18), and `evals/trigger_evals.json` (15).
 - Method: for each case, give a subagent the two skill files + the transcript, capture only the coach reply, then hand a separate judge the `pass_criteria` + reply for a PASS/FAIL. Aggregate per setting; a setting passes at ≥ 80%.
+- **Run it in two configurations** and report both: (a) `SKILL.md` + `references/`, and (b) `SKILL.md` alone. (b) is the one that tells you whether the always-loaded rule set is carrying its own weight — see `evals/adversarial_findings_response.md`, Open items #2.
 - The behavior cases are model- and harness-agnostic — any runner that can (a) apply the skill to a prompt and (b) grade against the written criteria will work; `skill-creator`'s parallel eval tooling (referenced in the README) fits the JSON shape with light adaptation.
 - Research grounding for the behaviors under test: `references/research_grounding.md`.

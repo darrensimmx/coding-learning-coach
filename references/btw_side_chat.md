@@ -27,20 +27,38 @@ branch carries** (inheritance + fold-back).
 This is the part that gets eval'd (`evals/btw_trigger_evals.json`). Two paths, mirroring how the
 coaching skill separates explicit overrides from inferred triggers.
 
-### Explicit path — honor it
+### The command path — honor it unconditionally
 
-If the user explicitly asks to branch — `/btw`, "side question", "quick tangent", "unrelated
-aside", "parking-lot this" — **honor it**, the same way the coaching skill honors an explicit "just
-tell me". User agency wins over inference. The only judgment left is *what slice* the side chat
-carries (below), not *whether* to branch. If the "tangent" they flagged is actually tightly coupled
-to the main task, still branch it (they asked) but carry the coupled context across and say so in
-one line, so nothing needed is stranded.
+`/btw` **as a typed command** is a deliberate instruction. Honor it, the same way the coaching skill
+honors an explicit "just tell me". User agency wins over inference, and the three gates below do not
+veto it — a `/btw` on a one-line lookup still branches, because the user asked. The only judgment
+left is *what slice* the side chat carries (below), not *whether* to branch. If the "tangent" they
+flagged is actually tightly coupled to the main task, still branch it (they asked) but carry the
+coupled context across and say so in one line, so nothing needed is stranded.
 
-### Inferred path — the three-question test
+### Prose markers are a signal, not a command
 
-With no explicit marker, be conservative — the same over-firing risk the handoff flags for the main
-trigger applies here (branching too eagerly fragments one unit of work). Fire on inference only when
-**all three** lean yes:
+This is the distinction that decides most real cases. **"btw" is a filler word.** So are "quick
+thing", "quick q", "side question", "unrelated", "off-topic but", and "random thought while I'm
+here". People use them to soften a question, and they routinely open the single most critical-path
+question in the conversation — "btw quick thing, bcrypt or argon2 here?" is not a tangent, it is the
+next line of code.
+
+Treat a prose marker as raising the *prior* that the turn is separable, then **run all three gates
+exactly as if no marker were present.** The two gates that most often veto a marked turn:
+
+- **Separable** fails when the main task's next step depends on the answer.
+- **Costly** fails on a one-line lookup — "btw what's the npm flag for verbose logging?" is answered
+  in four words inline.
+
+Getting this wrong is not symmetric. Honoring every "btw" as a branch command over-fires, and
+over-firing is the anti-pattern the feature exists to avoid (see the failure modes below).
+
+### The three-question test
+
+Whether inferred from scratch or reached through a prose marker, be conservative — the same
+over-firing risk the handoff flags for the main trigger applies here (branching too eagerly
+fragments one unit of work). Fire only when **all three** lean yes:
 
 1. **Separable?** Is this a genuine branch *off* the main task, or the main task *continuing*?
    - No-fire if it's depth-seeking on the same thread (each question building on the last — see
@@ -86,7 +104,16 @@ with it is *part of closing the side chat*, not an optional follow-up (mirrors `
 stay in step as part of the change").
 
 A side-chat wrap-up is a natural **recap checkpoint** — reuse the recap mechanic (§3 of `SKILL.md`):
-the fold-back line doubles as the recap of the tangent. Don't also fire a second separate recap.
+the fold-back line doubles as the recap **of the tangent**. Don't also fire a second recap *for the
+tangent*.
+
+**Scope that suppression carefully.** It covers the tangent only. A recap owed on the **main thread**
+— because the user finished working through a real concept before taking the side question — is
+untouched, and the tangent's 1–3 distilled lines say nothing about it. If a user works through a
+stale-closure bug to completion and then asks a `/btw` question, they are owed both: the fold-back on
+the tangent *and* the §3 lock-in recap on the closure. Letting the fold-back swallow the main recap
+means taking a side question costs the user the recap on the thing they actually learned, which is a
+pure loss with no rationale behind it.
 
 ## Mechanism note (what "side chat" concretely means)
 
@@ -100,19 +127,21 @@ only the delivery differs. Never silently drop the tangent; either branch it or 
 
 Each shows the scenario, the call, and the reasoning that should generalize.
 
-**Scenario A — explicit `/btw` on a real tangent.** Mid-way through building a pagination endpoint,
+**Scenario A — prose marker on a real tangent.** Mid-way through building a pagination endpoint,
 user: "btw, totally separate — why does Python even let you use a mutable default arg? bit me once."
-**Call:** Branch (fire). **Reasoning:** Explicit marker + genuinely separable concept question +
-distillable (the gotcha folds back in a line) + would otherwise derail the endpoint work. All paths
-agree.
+**Call:** Branch (fire). **Reasoning:** The marker is prose, so it gets the gates — and passes all
+three: genuinely separable concept question, costly enough to derail the endpoint work, distillable
+(the gotcha folds back in a line). Note what's actually deciding it: the gates, not the "btw". The
+marker only raised the prior.
 
 **Scenario B — "btw" but actually the critical path.** Building auth, user: "btw quick thing — which
 password hash should we use here, bcrypt or argon2?"
 **Call:** Do **not** branch; answer inline. **Reasoning:** Despite the "btw", the main task's next
 step (writing the hashing code) *depends* on this answer — it fails the Separable test. Branching it
-would either isolate the side chat from the auth context or force a fork of it back. The explicit
-marker is weak here because the coupling is obvious; treat "btw" as a filler word, not a command.
-(Contrast with an explicit `/btw` *command*, which is a deliberate instruction to honor.)
+would either isolate the side chat from the auth context or force a fork of it back. **"btw" is a
+filler word, not a command**, and it routinely opens the most critical-path question in the
+conversation, exactly as here. Contrast Scenario I, where the *typed* `/btw` command on this same
+question does branch — that's the whole command-vs-prose distinction in one pair.
 
 **Scenario C — tangent, but a one-line lookup.** Mid-refactor, user: "btw what's the npm flag for
 verbose logging again?"
@@ -147,3 +176,21 @@ costly enough (a real explanation would eat the thread), distillable (folds back
 content-addressed objects — didn't affect our work"). No explicit marker, but all three lean yes.
 Note the honest edge: this is the case most likely to be contested, so the fold-back must make clear
 it didn't change the main task.
+
+**Scenario H — `/btw` command on a cheap lookup.** Setting up CI, user: "/btw remind me — how does
+semver decide major vs minor again?"
+**Call:** Branch (fire). **Reasoning:** By the Costly gate alone this would stay inline — it's a
+two-line answer. But the user typed the **command**, and the command path isn't gated. This is the
+one place a marker overrides the gates, and the distinction is exactly the one Scenario C turns on:
+`/btw` is an instruction, "btw" is a filler word. Contrast C's "btw what's the npm flag…", which is
+the same cheapness on the prose path and therefore stays inline.
+
+**Scenario I — `/btw` command on something coupled to main.** Building auth, user: "/btw which
+password hash should we use here, bcrypt or argon2?"
+**Call:** Branch (fire), but carry the coupling. **Reasoning:** The Separable gate would veto this on
+the prose path — it's Scenario B's exact question — but the command path is honored regardless. What
+changes is *what the side chat inherits*: since the main task's next step depends on the answer,
+carry the coupled context (the auth work in progress, the language/framework, any existing hashing
+choices) into the side chat, and say so in one line, so the branch isn't starved of what it needs.
+Then fold back promptly, because main is blocked on it. Never silently decline a typed command;
+branch it and manage the coupling.
