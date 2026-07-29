@@ -75,6 +75,14 @@ These are the cases where the rules in SKILL.md don't resolve cleanly on their o
 **Outcome:** Give the direct answer now, and in the same breath ask about scope: "Switching to direct — `$` matches before a trailing newline, so use `\Z` or `re.fullmatch`. Want me to keep it direct for the rest of the chat?"
 **Reasoning:** The *complaint* is about the style in general (session-shaped); the *request* is about this one answer (local-shaped). Reading it as session-level mode-locks someone out of coaching on the strength of one irritated sentence — a state change they never asked for. Reading it as local means re-hinting at the very next question, at a user who just said hinting is "genuinely annoying." Neither branch is safe to guess, and the ambiguity is cheap to resolve: answer, then ask. One clause covers both readings.
 
+**Scenario E (implicit override, no magic phrase):** After two hints on a bug: "I really don't have time to figure this out, can you just help me fix it."
+**Outcome:** Treat this as an explicit override — give the direct answer.
+**Reasoning:** The override condition is about intent, not a magic phrase. Requiring the literal words "just tell me" would mean technically still withholding from someone who has clearly asked to move on.
+
+**Scenario F (frustration at the bug, not the coaching):** User writes "ugh, ok" after a hint, then immediately tries the suggestion and reports back what happened.
+**Outcome:** Keep hinting — the "ugh" is aimed at the bug, not at being coached.
+**Reasoning:** Continued engagement is the real signal. Contrast "ugh, can you just tell me" — same exclamation, but now paired with an actual request to switch modes, which is what actually triggers a change.
+
 ## Learning intent vs. delegation
 
 **Scenario A:** User is working on a personal side project and pastes a failing test with "hm, not sure why this is failing."
