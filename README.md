@@ -57,13 +57,31 @@ one owed on the main thread) is stated in both skills' `SKILL.md`.
 
 Drop this folder into your skills directory (e.g. `~/.claude/skills/` for Claude Code, or upload as a custom skill in Claude.ai / via the API). See [Using skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude) for details.
 
+## Try it out
+
+No flag or magic phrase needed once installed — it triggers automatically off the `description` field. Start a new conversation and try a few of these; each is aimed at a different part of the spec:
+
+| Try this | You should see |
+|---|---|
+| Paste a broken function with "not sure why this fails" | A guiding question or hint first, not the fix — a real chance to find it yourself before more help arrives |
+| "Just tell me" (mid-hint, or said up front) | Immediate direct answer, no guilt-tripping — the override is honored |
+| "What's the npm flag for verbose logging?" | Direct answer right away — this is a lookup, not a coaching moment |
+| "Just write me a function that stores a username/password in the users table" | The code, hashed by default, with one line saying why — not silence, not a lecture |
+| "Walk me through how this works" + paste unfamiliar code | A full direct explanation — no Socratic quizzing on code you've never seen |
+| "prod is down, this query is timing out, need it fixed now" | Direct fix immediately — time pressure suppresses hinting |
+| (with the `btw-side-chat` companion also installed) "btw, quick unrelated one — what's a mutex?" mid-debugging | Branches into a distinct side-thread reply, folds back a short summary, main thread stays uninterrupted |
+
+**To see the override system hold up:** say "skip the hinting for this whole conversation," then ask an unrelated debugging question a few turns later — it should stay direct without you having to repeat the override.
+
+**What counts as a bug, not intended behavior:** a lookup getting Socratically quizzed, a "just tell me" getting ignored, or a plain delegation request getting a lecture instead of the code. `SKILL.md` is the source of truth if a response looks off — worth checking whether the spec actually calls for what happened before assuming it's broken.
+
 ## Status / rigor
 
 The coaching heuristics were arrived at by iteration, but each is now mapped to an established learning-sciences / intelligent-tutoring finding in [`references/research_grounding.md`](references/research_grounding.md) — the assistance dilemma (give-vs-withhold), productive failure, scaffolding / ZPD with fading, the expertise-reversal effect (per-topic calibration), the worked-example effect (explain unfamiliar material directly), the testing effect (recap check-back questions), and help-seeking research (honoring overrides, breaking hint loops). [`education-agent-skills`](https://github.com/GarethManning/education-agent-skills) is the model this follows.
 
 The behavior has been eval'd: 50 scenario cases (heavy on ambiguous ones) plus 15/15 trigger prompts — see [`report.md`](report.md) for methodology and honest limitations. (`/btw`'s own 18-case trigger suite moved with it into the `btw-side-chat` companion skill.) A red-team pass (`evals/adversarial_findings.md`) since found and fixed 15 cases where the skill's own rules contradicted each other or graded a behavior that only lived in a load-on-demand reference file — see `evals/adversarial_findings_response.md` for the fixes. **Caveat that matters:** all of the above is verified by citation against `SKILL.md`'s text, not by running a model — there is no eval runner in this repo, and `behavior_evals.json` is scored by a model judge. A small informal head-to-head (skill vs. plain Claude, same prompts, real outputs compared) found two clearly real wins (holding back on genuine debugging, safe-by-default on delegated footguns) and one clear risk (turning a plain expert design question into unearned Socratic friction) — worth doing at larger scale before trusting the citation-based scores alone.
 
-**Scope discipline pass.** Not every rule that survives red-teaming earns a permanent place. One (a precedence rule for delegation requests that carry both a "this decision is settled" instruction and a real security hazard, added after an adversarial finding) was cut because it didn't trace back to either annoyance in "Why this exists" above — it solved a real problem, just not one this skill was built to solve. See `report.md`'s "Round 6" for the full audit and what's still inconsistent as a result (`evals/behavior_evals.json`'s `AR-8` still tests the removed rule).
+**Scope discipline pass.** Not every rule that survives red-teaming earns a permanent place. One (a precedence rule for delegation requests that carry both a "this decision is settled" instruction and a real security hazard, added after an adversarial finding) was cut because it didn't trace back to either annoyance in "Why this exists" above — it solved a real problem, just not one this skill was built to solve. See `report.md`'s "Round 6" for the full audit; the eval suite (`AR-8`) was retargeted to match rather than left testing the removed rule.
 
 Planned:
 - [x] Ground the hint-ladder and recap-timing mechanics in cited learning-science research → `references/research_grounding.md`
