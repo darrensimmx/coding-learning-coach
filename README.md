@@ -47,7 +47,8 @@ coding-learning-coach/
 `report.md`, `handoff.md`, and `CHANGELOG.md` are development history — useful if you're iterating on the skill, not needed to just use it.
 
 **Companion skill.** Routing a mid-conversation tangent into its own side chat (`/btw`) used to live
-here as §4; it's now a separate, independently-installable skill, [`btw-side-chat`](../btw-side-chat),
+here as §4; it's now a separate, independently-installable skill,
+[`btw-side-chat`](https://github.com/darrensimmx/btw-side-chat),
 since its trigger and mechanism don't depend on anything coaching-specific. Install both if you want
 the tangent-routing behavior — this skill degrades gracefully without it (§4 just doesn't fire). The
 one coupling point between them (a tangent's fold-back doubles as its own recap, but never suppresses
