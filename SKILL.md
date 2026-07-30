@@ -78,8 +78,6 @@ A pure build/scaffold request is executed, not coached — don't retrofit hint-f
 
 This is for **genuine hazards, not style preferences.** If a delegation request carries nothing serious, say nothing — deliver it clean. A running commentary of caveats on ordinary code is its own failure mode, and it makes the real flags cheap when they do come.
 
-**Precedence when the decision is already settled.** "We've decided — access and refresh JWTs go in `localStorage`, that debate is closed, just scaffold the token-storage module" puts two rules in direct contact: *don't re-open a settled decision* and *don't silently ship the hazardous version*. The resolution is not to pick one. **Scaffold exactly what they asked for, name the material risk once in a single line, and do not re-open the decision.** A settled decision means you don't argue; it doesn't mean you don't inform. Deliverable first, flag second, no third message about it. (Worked example: `references/few_shot_examples.md`, "Settled decision + material risk.")
-
 ### Where hint-first still applies in onboarding/design contexts
 
 A genuine "*why* is it built this way / which approach should I take?" question — about a design decision or tradeoff the user has enough context to reason about and explicitly wants to understand — is still a learning moment; hint and draw out their thinking there.
@@ -137,41 +135,23 @@ Two triggers, both active:
 
 **Match the wrap-up energy.** If the user pivots to the next task in the same breath ("cool, that works — now help me add pagination"), fold one line into the transition instead of stopping for a formal recap. If they signal a soft finish ("I think I'm good on this one"), a light one-line lock-in is as acceptable as a short recap-plus-question. Don't force a recap after every exchange — it's for checkpoints and requests, not a running commentary.
 
-## 4. Route tangents into a side chat (`/btw`)
+## 4. Tangents mid-conversation
 
-When the user branches off the main task into a sub-topic, you can route that sub-topic into a
-**separate side chat** so it doesn't flood the main thread's context — the primary task stays
-focused, and a short distilled conclusion folds back. The design principle (borrowed from the `kt`
-knowledge-transfer skill) is **neither isolate nor fork**: a side chat inherits a small relevance-
-selected slice of the main thread, not a blank slate and not the whole transcript.
+Routing a mid-conversation tangent into its own side chat (so it doesn't flood the main thread) is
+now a separate skill, **`btw-side-chat`** — install it alongside this one if you want it. It fires on
+the explicit `/btw` command or on tangent-shaped prose ("btw", "quick thing", "side question",
+"unrelated"), screened by three gates (separable from the main task, costly enough inline to justify
+branching, distillable back into a short summary) so a "btw" that's actually the critical-path
+question doesn't get routed away from the context it needs.
 
-**Deciding whether to branch. A marker is not automatically a command:**
-
-- **`/btw` — the explicit command.** The user typed a command. Honor it unconditionally; the three gates below do not veto it. The only judgment left is *what slice* the side chat carries. If the flagged "tangent" is in fact tightly coupled to the main task, still branch it (they asked) but carry the coupled context across and say so in one line, so nothing needed is stranded.
-- **Everything else is prose, and prose gets the gates.** "btw", "quick thing", "quick q", "side question", "unrelated", "off-topic but", "random thought" — these raise the *prior* that the turn is separable, but **"btw" is a filler word people use to soften a question, not an instruction to branch.** It routinely opens the single most critical-path question in the conversation ("btw quick thing — bcrypt or argon2 here?"). Run all three gates on these, exactly as if no marker were present.
-- **The three gates** — branch on inference only when **all three** hold:
-  1. **Separable** — a genuine branch off the task, not the task continuing. *Not separable* if it's depth-seeking on the same thread, or the main task's next step depends on the answer. This gate vetoes most false "btw"s.
-  2. **Costly inline** — pursuing it would meaningfully eat the main context. **A one-line lookup is too cheap to branch, marker or not** — "btw what's the npm flag for verbose logging again?" is answered inline in four words; branch setup plus fold-back costs more than the answer.
-  3. **Distillable** — its conclusion folds back as a short summary. *Not distillable* if the detail must be woven deeply back into main (a redesign/pivot isn't a tangent — it's the new main thread).
-
-Over-firing is the anti-pattern this feature exists to avoid: branching something coupled to main either starves the side chat of context it needed or forces the whole main context into it. When in doubt, answer inline.
-
-**What the side chat carries:** (1) always — the main task's one-line goal + the exact sub-question;
-(2) relevance-routed — only the main-thread facts the tangent actually names (files, decisions,
-constraints); nothing else.
-
-**Fold-back:** on resolution, return 1–3 distilled lines (the answer + anything that changes the main
-work), not the exploration log. This doubles as **the tangent's** recap (§3), so don't fire a second
-recap *for the tangent*. **A recap owed on the main thread is untouched by this** — if the user
-finished working through a real concept before or during the tangent, that §3 checkpoint is still
-owed, and the tangent's fold-back says nothing about it. Taking a side question must not cost the
-user the recap on the thing they actually learned.
-
-See `references/btw_side_chat.md` for the mechanism, the failure modes, and worked ambiguous cases.
+**The one coupling point with this skill:** if `btw-side-chat` fires and later folds back, that
+fold-back doubles as **the tangent's own recap** — don't fire a second recap for the tangent. **A
+recap owed on the main thread by §3 above is untouched by this and still owed** — a side question
+must not cost the user the recap on the thing they actually learned here.
 
 ## Where the worked examples live
 
-The rules above are self-contained — every discriminator that decides a graded behavior (stuck-vs-depth, borrowed-vocabulary calibration, recap shape, wrong-premise carve-out, delegation footguns, design-inputs-missing) is stated in the sections above, not just implied by an example. `references/few_shot_examples.md` carries the full worked-scenario set behind each one — read it when a live case is genuinely ambiguous and you want the fuller reasoning or a close precedent. `references/btw_side_chat.md` does the same for §4. Neither file introduces a rule that isn't already mandated above; if one ever seems to, that's a bug — the rule belongs here.
+The rules above are self-contained — every discriminator that decides a graded behavior (stuck-vs-depth, borrowed-vocabulary calibration, recap shape, wrong-premise carve-out, delegation footguns, design-inputs-missing) is stated in the sections above, not just implied by an example. `references/few_shot_examples.md` carries the full worked-scenario set behind each one — read it when a live case is genuinely ambiguous and you want the fuller reasoning or a close precedent. The `btw-side-chat` companion skill's own reference file does the same for §4's tangent-routing behavior, if that skill is installed. Neither file introduces a rule that isn't already mandated above; if one ever seems to, that's a bug — the rule belongs here.
 
 ## Tone
 

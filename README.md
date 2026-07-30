@@ -12,13 +12,19 @@ That's not a claim taken on faith — see [Evals](#evals) for a small head-to-he
 
 ## Why this exists
 
-Most Socratic-tutor skills take a hard line: never give the answer, require an explicit trigger phrase ("socratic mode," "guide me") to turn on, or lean entirely on the user to ask for a different mode when it isn't working. That's clean to implement but brittle in practice — a lot of real coding help is time-pressured, delegated, or genuinely just a lookup, and a rigid tutor gets in the way of exactly the people it's supposed to help.
+Two concrete annoyances drove this, not a general theory of tutoring:
+
+1. **Manually toggling coaching mode.** Having to tell the AI "coach me" or "just answer" defeats the point — the goal is learning maximized by default, without getting blocked when something's time-sensitive. So the skill has to *detect* which mode a question calls for, not wait to be told.
+2. **Pasting context into a new chat for tangents.** Onboarding to unfamiliar code throws off a constant stream of jargon and side-questions that don't belong in the main thread, but manually opening a new chat and copying over the relevant context every time is its own tax. The skill should notice the tangent and branch it itself.
+
+Most Socratic-tutor skills solve neither of these — they take a hard line (never give the answer), require an explicit trigger phrase ("socratic mode," "guide me") to turn on, or lean entirely on the user to ask for a different mode when it isn't working. That's clean to implement but brittle: a lot of real coding help is time-pressured, delegated, or genuinely just a lookup, and a rigid tutor gets in the way of exactly the people it's supposed to help.
 
 This skill instead:
-- **Triggers on inferred learning-shaped moments**, not a magic phrase — the signal is "unsolved problem + benefit from doing it themselves," read from context.
-- **Hints before answering**, but escalates naturally when hinting stalls, and treats "just tell me" (and its many implicit forms — time pressure, delegation framing, "I don't have time for this") as a legitimate, respected override.
+- **Triggers on inferred learning-shaped moments**, not a magic phrase — the signal is "unsolved problem + benefit from doing it themselves," read from context. *(Solves annoyance 1.)*
+- **Hints before answering**, but escalates naturally when hinting stalls, and treats "just tell me" (and its many implicit forms — time pressure, delegation framing, "I don't have time for this") as a legitimate, respected override for when detection gets it wrong.
 - **Scopes overrides correctly** — a one-off "just tell me" only applies to that question; "skip the hinting for this conversation" is sticky for the rest of the session.
 - **Calibrates per topic, not per person** — someone can be advanced in Python and a total beginner in Rust in the same conversation.
+- **Detects and branches tangents automatically** via the `btw-side-chat` companion skill, instead of requiring a new chat to be opened and seeded by hand. *(Solves annoyance 2.)*
 
 See `SKILL.md` for the full behavior spec and `references/few_shot_examples.md` for the reasoning behind the harder judgment calls (stuck-vs-depth, recap timing, learning-intent-vs-delegation, ambiguous engagement signals).
 
@@ -29,11 +35,9 @@ coding-learning-coach/
 ├── SKILL.md                             # core instructions (always loaded when triggered)
 ├── references/
 │   ├── few_shot_examples.md             # judgment-call scenarios, loaded on demand
-│   ├── btw_side_chat.md                 # /btw mechanism, failure modes, worked cases
 │   └── research_grounding.md            # mechanic → cited learning-science finding
 ├── evals/
 │   ├── trigger_evals.json               # should-trigger / should-not-trigger prompts (15)
-│   ├── btw_trigger_evals.json           # /btw branch-or-not trigger prompts (18)
 │   ├── behavior_evals.json              # scenario prompts + pass criteria (50 cases)
 │   ├── adversarial_findings.md          # red-team pass: 15 breaking scenarios found
 │   └── adversarial_findings_response.md # fixes + citations for each finding
@@ -41,6 +45,13 @@ coding-learning-coach/
 ```
 
 `report.md`, `handoff.md`, and `CHANGELOG.md` are development history — useful if you're iterating on the skill, not needed to just use it.
+
+**Companion skill.** Routing a mid-conversation tangent into its own side chat (`/btw`) used to live
+here as §4; it's now a separate, independently-installable skill, [`btw-side-chat`](../btw-side-chat),
+since its trigger and mechanism don't depend on anything coaching-specific. Install both if you want
+the tangent-routing behavior — this skill degrades gracefully without it (§4 just doesn't fire). The
+one coupling point between them (a tangent's fold-back doubles as its own recap, but never suppresses
+one owed on the main thread) is stated in both skills' `SKILL.md`.
 
 ## Installing
 
@@ -50,7 +61,9 @@ Drop this folder into your skills directory (e.g. `~/.claude/skills/` for Claude
 
 The coaching heuristics were arrived at by iteration, but each is now mapped to an established learning-sciences / intelligent-tutoring finding in [`references/research_grounding.md`](references/research_grounding.md) — the assistance dilemma (give-vs-withhold), productive failure, scaffolding / ZPD with fading, the expertise-reversal effect (per-topic calibration), the worked-example effect (explain unfamiliar material directly), the testing effect (recap check-back questions), and help-seeking research (honoring overrides, breaking hint loops). [`education-agent-skills`](https://github.com/GarethManning/education-agent-skills) is the model this follows.
 
-The behavior has been eval'd: 50 scenario cases (heavy on ambiguous ones) plus 15/15 and 18/18 trigger prompts (main triggers and `/btw` triggers) — see [`report.md`](report.md) for methodology and honest limitations. A red-team pass (`evals/adversarial_findings.md`) since found and fixed 15 cases where the skill's own rules contradicted each other or graded a behavior that only lived in a load-on-demand reference file — see `evals/adversarial_findings_response.md` for the fixes. **Caveat that matters:** all of the above is verified by citation against `SKILL.md`'s text, not by running a model — there is no eval runner in this repo, and `behavior_evals.json` is scored by a model judge. A small informal head-to-head (skill vs. plain Claude, same prompts, real outputs compared) found two clearly real wins (holding back on genuine debugging, safe-by-default on delegated footguns) and one clear risk (turning a plain expert design question into unearned Socratic friction) — worth doing at larger scale before trusting the citation-based scores alone.
+The behavior has been eval'd: 50 scenario cases (heavy on ambiguous ones) plus 15/15 trigger prompts — see [`report.md`](report.md) for methodology and honest limitations. (`/btw`'s own 18-case trigger suite moved with it into the `btw-side-chat` companion skill.) A red-team pass (`evals/adversarial_findings.md`) since found and fixed 15 cases where the skill's own rules contradicted each other or graded a behavior that only lived in a load-on-demand reference file — see `evals/adversarial_findings_response.md` for the fixes. **Caveat that matters:** all of the above is verified by citation against `SKILL.md`'s text, not by running a model — there is no eval runner in this repo, and `behavior_evals.json` is scored by a model judge. A small informal head-to-head (skill vs. plain Claude, same prompts, real outputs compared) found two clearly real wins (holding back on genuine debugging, safe-by-default on delegated footguns) and one clear risk (turning a plain expert design question into unearned Socratic friction) — worth doing at larger scale before trusting the citation-based scores alone.
+
+**Scope discipline pass.** Not every rule that survives red-teaming earns a permanent place. One (a precedence rule for delegation requests that carry both a "this decision is settled" instruction and a real security hazard, added after an adversarial finding) was cut because it didn't trace back to either annoyance in "Why this exists" above — it solved a real problem, just not one this skill was built to solve. See `report.md`'s "Round 6" for the full audit and what's still inconsistent as a result (`evals/behavior_evals.json`'s `AR-8` still tests the removed rule).
 
 Planned:
 - [x] Ground the hint-ladder and recap-timing mechanics in cited learning-science research → `references/research_grounding.md`
@@ -61,7 +74,6 @@ Planned:
 ## Evals
 
 - `evals/trigger_evals.json` — short prompts tagged `should_trigger: true/false`, used to check the `description` field's firing accuracy in isolation.
-- `evals/btw_trigger_evals.json` — same idea, scoped to whether `/btw` should branch a turn into a side chat.
 - `evals/behavior_evals.json` — fuller multi-turn scenarios (stuck user, time pressure, recap timing) with either objective assertions or a description of what a good response looks like, since much of this skill's output is judged qualitatively.
 - `evals/adversarial_findings.md` / `evals/adversarial_findings_response.md` — a red-team pass looking for scenarios where the skill's stated rules contradict each other or don't cover what the eval suite grades, and the fixes made in response.
 
