@@ -108,6 +108,25 @@ structurally the same shape as the *clear* video in Muller's study, the one that
 worse. It's brief and honest, but it never manufactures the "wait, really?" moment that
 makes the correction stick.
 
+## 3b. The broader landscape: other retention-proven techniques, and where each already lives
+
+The research goal also asked for a survey of proven attention-retention techniques beyond
+Socratic questioning, as candidates. Checked against what `SKILL.md` already does:
+
+| Technique | What it is | Already in this skill? |
+|---|---|---|
+| **Desirable difficulties** (Bjork) — spacing, interleaving, retrieval practice feel harder in the moment but produce stronger retention than easy re-exposure | General umbrella finding | Yes — the recap's check-back question (§3) is a retrieval-practice event; this is the *testing effect* citation already in `research_grounding.md`. |
+| **Worked-example effect** (Sweller) — novices with no schema learn more from a worked solution than from unguided struggle | Direct explanation for beginners/unfamiliar material | Yes — explicitly cited, drives the walk-through and time-pressure carve-outs. |
+| **Elaborative interrogation** — prompting "why is this true / how does it connect to X" | A scaffolded, single-question form of Socratic-style prompting | Partially — §1's guiding question is a lighter version of this, bounded by the override system rather than open-ended. |
+| **Protégé effect** ("teach it back") — explaining a concept to someone/something else deepens your own understanding | Not currently used | Not adopted — doesn't fit an assistant-answering-questions context naturally (there's no one for the user to teach in the conversation), and neither founding annoyance in `README.md`'s "Why this exists" calls for it. Worth a note, not a rule: a recap that asks the user to state the concept back in their own words (rather than answering a targeted recall question) would be a light version of this, but it changes the recap's shape for every case, not just the ambiguous ones, so it wasn't added speculatively. |
+| **Misconception-refutation** (Muller) — surface the wrong belief, confront it, then explain | Covered in depth above | Gap found and fixed on `philosophy/hybrid-muller` (targeted) and `philosophy/muller-predict-confront` (default). |
+| **Minimal-guidance/pure discovery** (the Socrates failure mode named in the research goal) | Open-ended withholding with no guarantee of resolution | Explicitly avoided — Kirschner et al. (§2 above) is the citation for why; the hint-ladder always terminates in a full answer and has an explicit loop-breaker. |
+
+Nothing in this survey argues for adding a new top-level mechanic beyond the targeted
+Muller fix — the toolkit already covers the validated techniques for the moments where
+they apply, and the protégé effect is the one clear candidate left on the table, noted
+above for a future pass rather than spliced in without a concrete trigger for it.
+
 ## 4. Should the skill consolidate onto one philosophy?
 
 **No.** Three independent reasons, not just inertia:
