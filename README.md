@@ -59,7 +59,15 @@ one owed on the main thread) is stated in both skills' `SKILL.md`.
 
 ## Installing
 
-Drop this folder into your skills directory (e.g. `~/.claude/skills/` for Claude Code, or upload as a custom skill in Claude.ai / via the API). See [Using skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude) for details.
+**Not Claude-only.** This skill only uses the [Agent Skills](https://agentskills.io) open standard's universal core — YAML frontmatter (`name` + `description`) and a self-contained `SKILL.md` body with an on-demand `references/` folder, no Claude Code-specific extensions. Any tool implementing the spec can load it: Claude Code, Claude.ai, and the Claude API, but also Cursor, GitHub Copilot / VS Code, Gemini CLI, OpenAI Codex / Codex CLI, Goose, Roo Code, and dozens more — see the [full client list](https://agentskills.io/clients).
+
+**How to install, per platform:**
+- **Claude Code:** drop this folder into `~/.claude/skills/` (personal) or `.claude/skills/` (project). See [Using skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude).
+- **Claude.ai:** upload as a custom skill under Settings → Capabilities.
+- **Claude API:** load via the Skills feature in the Claude Developer Platform.
+- **Other Agent Skills-compatible tools** (Cursor, Gemini CLI, Codex CLI, etc.): follow that tool's own skills-directory convention, linked from the [client list](https://agentskills.io/clients). Note **Cursor scopes skills per-project, not personally** — the folder needs copying into each project rather than a single global directory.
+
+**Before onboarding AB testers across different tools, one thing worth tracking:** the instructions are model-agnostic, but the judgment they ask for isn't automatically identical across models. Hint-first calibration, override-scope detection, and the loop-breaker/abandonment split are graded on live model judgment — `report.md`'s Round 7 verified all of that at 12/12 (canonical wording, repeated runs, and adversarial mixed-signal variants), but that verification ran against Claude specifically. If testers are on tools running a different underlying model (Cursor on GPT, Gemini CLI, etc.), that's a real variable in the comparison, not just a platform difference — worth recording which model each tester's tool is actually using alongside their feedback, so a weak result can be traced to the skill vs. the underlying model.
 
 ## Try it out
 
