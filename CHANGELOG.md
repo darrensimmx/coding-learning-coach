@@ -2,6 +2,42 @@
 
 Tracks description/behavior tuning over time.
 
+## [philosophy/hybrid-muller] — targeted addition of Derek Muller's misconception-confrontation model
+
+Branch built from a direct research request (see `references/derek_muller_research.md` and
+`report.md`'s "Round 8"): study Veritasium's teaching philosophy, decide whether to
+consolidate this skill onto one philosophy, and fix the one real gap the research
+surfaced without touching anything else. This is the **recommended** of the two
+comparison branches (the other, `philosophy/muller-predict-confront`, is the maximal
+single-philosophy variant, kept separate for a head-to-head rather than merged).
+
+### Changed
+- `SKILL.md` **§1, "confident but factually wrong premise"**: previously corrected the
+  misconception directly with no engagement device. Now elicits a one-line prediction the
+  user's stated belief implies, reveals the actual behavior against that stated
+  expectation, *then* explains — one bounded round, never escalating, and the answer is
+  never gated on the user's response. Grounded in Muller's finding that a clean correction
+  is easy to nod along to without the belief actually updating.
+- `SKILL.md` **"the false presupposition inside a walk-through request"**: same mechanism
+  applied to onboarding — instead of correcting the premise in one line and moving to the
+  explanation, ask the one prediction the false premise implies, reveal the actual code
+  behavior against it, then explain in full.
+- `references/few_shot_examples.md`: worked examples for both carve-outs updated to show
+  the predict-reveal-explain shape instead of a direct correction.
+- `references/research_grounding.md`: added the misconception-refutation / illusion-of-
+  explanatory-depth grounding (Muller 2008; construal-level IOED literature) for these two
+  carve-outs specifically — not applied skill-wide.
+
+### Why
+Everything else in the skill already maps to a validated technique for its specific
+moment (hint-ladder for open reasoning, worked examples for novices, testing effect for
+recap, expertise reversal for calibration) — see `references/derek_muller_research.md`
+§4 for why a monolithic single-philosophy replacement was rejected. But these two
+carve-outs were the one place the skill corrected a wrong belief with no confrontation
+step at all, which is structurally the same shape as the *clear, misconception-free*
+video in Muller's own study — the one that measured worse on retention among students who
+held the misconception going in.
+
 ## [Unreleased] — round 3: adversarial hardening of the always-loaded rule set
 
 ### Added
