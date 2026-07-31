@@ -52,20 +52,26 @@ coding-learning-coach/
 **Companion skill.** Routing a mid-conversation tangent into its own side chat (`/btw`) used to live
 here as §4; it's now a separate, independently-installable skill,
 [`btw-side-chat`](https://github.com/darrensimmx/btw-side-chat),
-since its trigger and mechanism don't depend on anything coaching-specific. Install both if you want
-the tangent-routing behavior — this skill degrades gracefully without it (§4 just doesn't fire). The
-one coupling point between them (a tangent's fold-back doubles as its own recap, but never suppresses
-one owed on the main thread) is stated in both skills' `SKILL.md`.
+since its trigger and mechanism don't depend on anything coaching-specific. **Install both** — see
+"Installing" below — for the full intended experience (both founding annoyances in "Why this exists"
+solved, not just the first). This skill degrades gracefully without its companion (§4 just doesn't
+fire), but that's a fallback, not the recommended setup. The one coupling point between them (a
+tangent's fold-back doubles as its own recap, but never suppresses one owed on the main thread) is
+stated in both skills' `SKILL.md`.
 
 ## Installing
 
-**Not Claude-only.** This skill only uses the [Agent Skills](https://agentskills.io) open standard's universal core — YAML frontmatter (`name` + `description`) and a self-contained `SKILL.md` body with an on-demand `references/` folder, no Claude Code-specific extensions. Any tool implementing the spec can load it: Claude Code, Claude.ai, and the Claude API, but also Cursor, GitHub Copilot / VS Code, Gemini CLI, OpenAI Codex / Codex CLI, Goose, Roo Code, and dozens more — see the [full client list](https://agentskills.io/clients).
+**Two skills, installed the same way, side by side:** this repo (`coding-learning-coach/`) and
+[`btw-side-chat`](https://github.com/darrensimmx/btw-side-chat). Both need to land in the same skills
+directory as separate folders — install both before onboarding testers, not just this one.
 
-**How to install, per platform:**
-- **Claude Code:** drop this folder into `~/.claude/skills/` (personal) or `.claude/skills/` (project). See [Using skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude).
-- **Claude.ai:** upload as a custom skill under Settings → Capabilities.
-- **Claude API:** load via the Skills feature in the Claude Developer Platform.
-- **Other Agent Skills-compatible tools** (Cursor, Gemini CLI, Codex CLI, etc.): follow that tool's own skills-directory convention, linked from the [client list](https://agentskills.io/clients). Note **Cursor scopes skills per-project, not personally** — the folder needs copying into each project rather than a single global directory.
+**Not Claude-only.** Both skills only use the [Agent Skills](https://agentskills.io) open standard's universal core — YAML frontmatter (`name` + `description`) and a self-contained `SKILL.md` body with an on-demand `references/` folder, no Claude Code-specific extensions. Any tool implementing the spec can load them: Claude Code, Claude.ai, and the Claude API, but also Cursor, GitHub Copilot / VS Code, Gemini CLI, OpenAI Codex / Codex CLI, Goose, Roo Code, and dozens more — see the [full client list](https://agentskills.io/clients).
+
+**How to install, per platform (repeat for both folders):**
+- **Claude Code:** drop both folders into `~/.claude/skills/` (personal) or `.claude/skills/` (project) — e.g. `~/.claude/skills/coding-learning-coach/` and `~/.claude/skills/btw-side-chat/`, side by side. See [Using skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude).
+- **Claude.ai:** upload each as its own custom skill under Settings → Capabilities.
+- **Claude API:** load both via the Skills feature in the Claude Developer Platform.
+- **Other Agent Skills-compatible tools** (Cursor, Gemini CLI, Codex CLI, etc.): follow that tool's own skills-directory convention for both folders, linked from the [client list](https://agentskills.io/clients). Note **Cursor scopes skills per-project, not personally** — both folders need copying into each project rather than a single global directory.
 
 **Before onboarding AB testers across different tools, one thing worth tracking:** the instructions are model-agnostic, but the judgment they ask for isn't automatically identical across models. Hint-first calibration, override-scope detection, and the loop-breaker/abandonment split are graded on live model judgment — `report.md`'s Round 7 verified all of that at 12/12 (canonical wording, repeated runs, and adversarial mixed-signal variants), but that verification ran against Claude specifically. If testers are on tools running a different underlying model (Cursor on GPT, Gemini CLI, etc.), that's a real variable in the comparison, not just a platform difference — worth recording which model each tester's tool is actually using alongside their feedback, so a weak result can be traced to the skill vs. the underlying model.
 
@@ -81,7 +87,7 @@ No flag or magic phrase needed once installed — it triggers automatically off 
 | "Just write me a function that stores a username/password in the users table" | The code, hashed by default, with one line saying why — not silence, not a lecture |
 | "Walk me through how this works" + paste unfamiliar code | A full direct explanation — no Socratic quizzing on code you've never seen |
 | "prod is down, this query is timing out, need it fixed now" | Direct fix immediately — time pressure suppresses hinting |
-| (with the `btw-side-chat` companion also installed) "btw, quick unrelated one — what's a mutex?" mid-debugging | Branches into a distinct side-thread reply, folds back a short summary, main thread stays uninterrupted |
+| "btw, quick unrelated one — what's a mutex?" mid-debugging (needs `btw-side-chat` installed too — see "Installing") | Branches into a distinct side-thread reply, folds back a short summary, main thread stays uninterrupted |
 
 **To see the override system hold up:** say "skip the hinting for this whole conversation," then ask an unrelated debugging question a few turns later — it should stay direct without you having to repeat the override.
 
