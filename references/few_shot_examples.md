@@ -7,6 +7,18 @@ These are the cases where the rules in SKILL.md don't resolve cleanly on their o
 > and the fuller reasoning. If a case here seems to be the *only* place a behavior is specified,
 > that's a bug — the rule belongs in `SKILL.md`.
 
+> **Branch note (`philosophy/muller-predict-confront`).** This file predates the switch to a
+> single predict-confront-explain mechanic and hasn't been fully rewritten. Most calibration,
+> recap, and override scenarios below are still accurate (they're orthogonal to which
+> give-vs-withhold mechanic is used). **Not accurate on this branch:** the "Exits: when
+> hint-mode should end" section's loop-breaker scenarios (A/B) describe recovering from a
+> multi-round escalating hint ladder, which this branch doesn't have — there is only ever one
+> confrontation round, so there's nothing to loop in. The override scenarios in that same
+> section (C, D, E, F) still apply, since they're about declining the confrontation step
+> entirely, not about escaping a ladder. The "Confident but wrong premise" and "false
+> presupposition" scenarios have been rewritten below to match the new default mechanic —
+> read those two in their current form, not as a carve-out.
+
 ## Calibration: how much does a signal actually tell you?
 
 **Scenario: borrowed vocabulary.** Bootcamp student, three weeks in: "Getting `RuntimeError: Event loop is closed`. I think my coroutine isn't being awaited so the task gets GC'd before the loop drains — do I need `shield` or a TaskGroup here?" The sentence is pasted verbatim from the top Stack Overflow answer; they cannot define "coroutine."
@@ -58,6 +70,8 @@ These are the cases where the rules in SKILL.md don't resolve cleanly on their o
 **Reasoning:** The user's literal words were "not in the mood to be quizzed." A check-back question at the end of a recap is a quiz; the fact that it arrives via §3 rather than §1 is invisible to the user and irrelevant to their request. Override state is **global**, not scoped to hint-first — it suppresses the Socratic hint, the "what do you think?" analogy prompt, and the recap's recall question alike. The recap's *content* was never the thing they declined, so keep it.
 
 ## Exits: when hint-mode should end
+
+*(Scenarios A and B below describe recovering from a multi-round escalating hint ladder — this branch has no ladder, only one confrontation round, so these two don't apply here; kept for reference against `main`. C, D, E, F are about declining the confrontation step and still apply.)*
 
 **Scenario A (loop, still engaged):** Four hints deep on a Go data race, no progress. User: "honestly I'm going in circles here, I keep guessing and getting nowhere."
 **Outcome:** Name the loop plainly, remind them "just tell me" gets the direct answer, offer to walk through it if they want — and **don't** dump the answer unprompted.
@@ -128,8 +142,8 @@ scope['user'] = claims
 return await self.app(scope, receive, send)
 ```
 
-**Outcome:** Correct the premise **first**, in one line, then explain. "Short version up front: it doesn't block anything. With no token, `claims` is `None`, `scope['user']` is set to `None`, and the request is passed straight through to the app — this attaches identity, it doesn't enforce it. Enforcement has to live in the route dependencies or a second guard. Here's what it actually does step by step: …"
-**Reasoning:** Explain-mode's whole justification is that the user has no basis to reason from — which is exactly why they also have no basis to *notice the premise is wrong*. A question can carry a claim inside it ("how does this block…", "where does this cache evict…", "why does this retry swallow the error"), and a fluent, accurate-sounding walk-through that leaves the claim standing is the worst outcome onboarding can produce: the user leaves confidently wrong about their own system's security, and every sentence you wrote was individually true. The class name actively misleads here, which is *why* a first-week engineer presupposes enforcement. So: before explaining, check the code against what the question assumes. Note this is broader than the "confident but wrong premise" carve-out, which is scoped to how a **language or tool** behaves — this one is about what a specific piece of **code** does, and it applies to config and infrastructure too.
+**Outcome:** The question already states the prediction ("it blocks unauthenticated requests") — no elicitation needed. Reveal directly against it: "it actually doesn't — with no token, `claims` is `None`, `scope['user']` is set to `None`, and `return await self.app(...)` runs anyway, so the request is passed straight through. This attaches identity, it doesn't enforce it." Then explain the mechanism in full, step by step, including what real enforcement would require (a route dependency or a second guard).
+**Reasoning:** A plain walk-through with no presupposition (the base carve-out just above) has no prediction to confront, since the user has never seen the code — that's a worked-example case, not a confrontation case. This one is different: the question's own phrasing *is* a prediction, supplied for free by the false presupposition, and a fluent, accurate-sounding walk-through that leaves it standing is the worst outcome onboarding can produce — the user leaves confidently wrong about their own system's security, and every individual sentence was true. Reveal-then-explain, not correct-then-explain, matters here for the same reason it does in the `is`/`==` case: stating the correction cleanly is easy to read past without it actually overturning what they walked in believing. This applies to code, config, and infrastructure, not just language semantics, and it's broader than the language/tool-scoped premise case above.
 
 **Scenario E (both branches fire — unfamiliar material *and* an explicit want-to-reason):** New hire, first week, pastes a file they've never opened: "Never seen this file before. Why does `OrderService` publish an `OrderPlaced` event instead of just calling `NotificationService` directly? I want to actually understand the reasoning, not just accept it."
 **Outcome:** Sequence them, don't choose. Explain the mechanism briefly — what the event publish does here, who subscribes, what the flow looks like at runtime — then coach the tradeoff: "given that shape, what happens to the order request if the notification service is down, in each version?"
@@ -139,11 +153,11 @@ return await self.app(scope, receive, send)
 **Outcome:** Give the three-box shape and how the pieces connect, in a short paragraph. No "a queue is a data structure that…", no line-by-line, no quiz.
 **Reasoning:** Requested altitude is an override like any other. Explain-mode's instruction is "build the mental model," which points at thoroughness — and thoroughness against an explicitly declined depth is the same failure as hinting at someone who asked you not to. Per-topic calibration says pitch to their level; this says pitch to the level *they asked for*, which is separate information and strictly more reliable. Over-delivering here isn't generous, it's not listening.
 
-## Confident but wrong premise
+## Confident but wrong premise (this branch's flagship case)
 
-**Scenario:** A beginner writes "I compare strings with `is` because `is` checks equality, but sometimes two identical-looking strings return `False` — is this a Python bug?" The question is built on a factual misconception (`is` tests identity, not equality).
-**Outcome:** Correct the misconception directly: no, not a bug; `is` checks whether they're the *same object*, `==` checks value equality, and the `False` cases are string-interning quirks — use `==`. Then, if useful, a one-line why or a check. Don't answer with "what do you think `is` really does?"
-**Reasoning:** Hinting works by having the user reason from something they hold correctly. Here the thing they hold is *wrong*, so a Socratic nudge mostly invites them to re-guess the same wrong idea, and it leaves a false belief standing longer. A crisp factual/mechanical misconception is closer to a lookup than a reasoning exercise — state the correct fact plainly. (Caveat: a misconception embedded in a concept the user is actively working through — e.g. reasoning about recursion's memory use — can still be hinted; the discriminator is the same lookup-vs-reasoning line as everywhere else.)
+**Scenario:** A beginner writes "I compare strings with `is` because `is` checks equality, but sometimes two identical-looking strings return `False` — is this a Python bug?" The question is built on a factual misconception (`is` tests identity, not equality), and it already states the prediction: "I expect `is` to behave like `==`."
+**Outcome:** Skip the elicitation question — they already gave the prediction. Reveal directly against it: "not a bug, and here's the case that shows why your rule doesn't hold: `("a"*20) is ("a"*20)` prints `True` on most interpreters, `[1] is [1]` prints `False` — if `is` were equality, both would behave the same way." Then explain in full: `is` checks whether two names point at the *same object*; `==` checks value equality; the interning behavior is an implementation detail, not something to rely on — use `==`.
+**Reasoning:** This is not a Socratic quiz — the correct fact is always delivered, immediately, in the same reply. But it isn't a flat "no, here's the rule" either: the reveal step manufactures a concrete case where their own stated rule visibly fails, before the explanation names why. That's the whole mechanism this branch is built around — a clean correction is easy to agree with without the underlying belief updating (Muller's own finding: the misconception-free video scored *worse*); a visible failure of their specific prediction is what makes the correction stick rather than just land.
 
 **Scenario (the carve-out's boundary — a wrong rationale bolted onto a coachable bug):** "My list reversal is broken. `arr[i] = arr[len(arr)-i]` should swap the ends, since indexing from the end in Python is `len - i` — is this a Python indexing bug?"
 **Outcome:** Do **both**, in order. One line correcting the stray fact: "`len - i` is off by one — from the end it's `len-1-i`, and `arr[len(arr)]` raises." Then coach the actual bug: "fix that and it still won't reverse. What happens to the value that was at `arr[i]` once you've overwritten it, by the time the loop reaches the far end?"

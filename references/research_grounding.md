@@ -1,74 +1,116 @@
 # Research grounding
 
-The coaching mechanics in `SKILL.md` were arrived at by iteration, but each maps onto an established finding in the learning-sciences / intelligent-tutoring-systems literature. This file records the mapping so the heuristics aren't just opinion, and so future changes can be checked against *why* each rule exists. (Modeled on `education-agent-skills`' practice of grounding each heuristic in cited research.)
+The coaching mechanic in `SKILL.md` was arrived at by iteration, then re-derived around a
+single teaching philosophy for this branch. This file records the mapping so the
+heuristics aren't just opinion. Nothing here is load-bearing at runtime — `SKILL.md` is
+self-contained.
 
-Nothing here is load-bearing at runtime — `SKILL.md` is self-contained. This is justification and a pointer for anyone tuning the behavior.
+**Branch note:** this file was rewritten for `philosophy/muller-predict-confront`. The
+base skill (on `main`) grounds a multi-mechanic toolkit (assistance dilemma, scaffolding/
+ZPD, expertise reversal, worked-example effect, testing effect, help-seeking) in seven
+separate findings — see `main`'s copy of this file for that version. This branch
+consolidates the *central* mechanic onto one: Muller's misconception-refutation model. The
+findings that justified per-topic calibration, worked examples for total beginners, and
+the testing-effect recap still apply and are kept below; what changed is the give-vs-
+withhold mechanism itself.
 
 ---
 
-## The central tension → the Assistance Dilemma
+## The central mechanic → Misconception-Refutation (Muller) and the Illusion of Explanatory Depth
 
-**Mechanic:** the whole skill — hint before answering, but give the answer when withholding stops helping.
+**Mechanic:** for any reasoning/debugging/design question, elicit the user's prediction
+(or use the one already stated in their message), reveal reality directly against that
+stated prediction, then explain in full — one bounded round, the explanation never
+rationed or gated.
 
-**Grounding:** Koedinger, Pavlik, McLaren & Aleven, *"Is it better to give than to receive? The assistance dilemma as a fundamental unsolved problem in the cognitive science of learning and instruction"* (CogSci 2008), and Koedinger & Aleven, *"Exploring the Assistance Dilemma in Experiments with Cognitive Tutors"* (Educational Psychology Review, 2007). The assistance dilemma is the trade-off between **giving** information (which can cause shallow learning and sap the motivation to work it out) and **withholding** it (which challenges the learner but can leave them floundering, frustrated, and wasting time). Their cognitive tutors resolve it by *initially withholding* the solution and *interactively adding* information only as needed (yes/no feedback → explanatory hints → more). That is exactly this skill's hint-ladder-with-escalation, and it is why "coaching that never gives a straight answer becomes an obstacle" is baked in rather than a hard never-answer rule.
+**Grounding:** Muller's PhD thesis (*"Designing Effective Multimedia for Physics
+Education,"* University of Sydney, 2008) and Muller, Bewes, Sharma & Reimann, *"Saying the
+wrong thing: Improving learning with multimedia by including misconceptions"* (Journal of
+Computer Assisted Learning, 2008): a clear, misconception-free explanation of a physics
+concept scored *worse* on post-tests among students who held the misconception going in
+than a version that surfaced the wrong belief and refuted it before explaining — "clarity
+numbs the mind, but confusion can crack it open." The mechanism matches the independently
+documented **illusion of explanatory depth** (Rozenblit & Keil, 2002): people rate their
+own understanding as deeper than it is until asked to predict or produce it, at which
+point the gap becomes visible. A flat correction or a clean explanation is easy to agree
+with without the underlying belief updating; making the user's own prediction fail
+visibly is what converts "I was told" into "I noticed."
+- PhD thesis (summary): https://www.bobvanvliet.com/notes/designing-effective-multimedia-for-physics-education/
+- Illusion of explanatory depth (overview): https://en.wikipedia.org/wiki/Illusion_of_explanatory_depth
+
+**Why this replaces the hint-ladder (assistance dilemma) as the central mechanic here, and
+why that's a real design bet, not a strict improvement:** the assistance dilemma
+(Koedinger & Aleven) resolves give-vs-withhold by rationing the answer across an
+escalating hint sequence; Muller's model resolves it by inserting exactly one
+confrontation step and then always delivering the answer. The two are genuinely different
+resolutions of the same tension, and Muller's own research is about *correcting an
+existing wrong belief* specifically — physics misconceptions — not about open-ended
+problems where the learner is missing information rather than defending an incorrect
+model. Applying it as the *default* for all reasoning/debugging/design questions (as this
+branch does) is the thing worth eval'ing against the toolkit approach on `main`, not an
+assumed win — see `references/derek_muller_research.md` (on `main`) and `report.md`'s
+Round 8 for the case *against* this being the better default, and the sibling branch
+`philosophy/hybrid-muller` for the narrower, targeted version of the same idea.
+
+## Why overrides still exist → the Assistance Dilemma, narrowly
+
+**Mechanic:** "just tell me" skips the confrontation step; a session-scoped override is
+sticky.
+
+**Grounding:** Koedinger, Pavlik, McLaren & Aleven's **assistance dilemma** work still
+explains why an escape hatch has to exist at all: withholding *anything* — even one
+question — from someone who has explicitly said they don't want it is the failure mode
+their research names (frustration, wasted time, no learning gained in exchange). This
+branch keeps overrides for that reason even though it no longer uses their hint-ladder
+resolution as the default mechanic.
 - CogSci 2008 PDF: https://www.cs.cmu.edu/~bmclaren/pubs/KoedingerEtAl-IsItBetterToGiveThanToReceive-CogSci2008.pdf
-- EPR 2007 PDF: https://pact.cs.cmu.edu/pubs/Koedinger%20Aleven%2007.pdf
-- Theory-wiki summary: https://learnlab.org/wiki/index.php?title=Assistance_dilemma
-
-## Hint-first as the default → Productive Failure & prompted Self-Explanation
-
-**Mechanic:** default to "help them solve it themselves," attempt before being told.
-
-**Grounding:** Kapur, *Productive Failure* (Cognitive Science, 2014; meta-analysis: Sinha & Kapur, Review of Educational Research, 2021 — 166 comparisons, >12,000 participants, PF beats instruction-first on conceptual understanding and transfer without hurting procedural knowledge). Attempting a problem *before* being taught activates and differentiates relevant prior knowledge. Complemented by Chi et al.'s **self-explanation effect**: *prompted* self-explanations produce learning that spontaneous study does not, and hints/questions are what elicit them. This is why a guiding question ("what do you think it copied?") is preferred over a finished answer for a genuine learning moment.
-- Kapur 2014: https://onlinelibrary.wiley.com/doi/abs/10.1111/cogs.12107
-- Sinha & Kapur 2021: https://journals.sagepub.com/doi/10.3102/00346543211019105
-
-## The escalating, minimal hint ladder → Scaffolding & the ZPD (with fading)
-
-**Mechanic:** start with the smallest nudge, escalate gradually, don't jump to the full answer.
-
-**Grounding:** Vygotsky's **Zone of Proximal Development** (the gap between what a learner can do alone vs. with help) and Wood, Bruner & Ross's **scaffolding** (1976) — temporary support that is *gradually faded* as the learner takes over. The literature explicitly warns that **over-scaffolding produces learned helplessness** (students wait for help before trying, stop when help isn't near), and endorses a **"minimal hint" strategy**: just enough to keep the learner thinking, not enough to solve it for them. This is the direct justification for "give the smallest hint that keeps them moving" and for escalating only when a hint doesn't land.
-- ZPD overview: https://www.simplypsychology.org/zone-of-proximal-development.html
-- Minimal-hint / over-scaffolding → learned helplessness: https://learningfocused.com/blogs/acceleration/the-goldilocks-principle-of-scaffolding-finding-the-balance-within-the-zone-of-proximal-development
 
 ## Calibrate per topic, not per person → the Expertise Reversal Effect
 
-**Mechanic:** someone can be advanced in Python and a beginner in Rust; read the level from the topic in front of you, and skip the coaching layer for people who already have the schema.
+**Mechanic:** someone can be advanced in Python and a beginner in Rust; read the level
+from the topic in front of you; a repeated, more-precise restatement that names what the
+last answer got wrong is an accuracy complaint, not confusion, and gets a flat answer, not
+an analogy.
 
-**Grounding:** the **expertise reversal effect** (Kalyuga, Ayres, Chandler & Sweller). Instructional guidance that *helps novices actively hinders more knowledgeable learners* — the same step-by-step support a beginner needs becomes redundant, extra cognitive load, and even annoying for someone who already holds the schema. This is precisely why the skill calibrates per topic and why over-explaining to a senior (or hinting at a lookup) is a real cost, not just a style preference.
+**Grounding:** the **expertise reversal effect** (Kalyuga, Ayres, Chandler & Sweller).
+Instructional guidance that helps novices actively hinders more knowledgeable learners —
+unchanged from the base skill; orthogonal to which give-vs-withhold mechanic is used.
 - Cambridge Handbook chapter: https://www.cambridge.org/core/books/cambridge-handbook-of-expertise-and-expert-performance/cognitive-load-and-expertise-reversal/03F656FD334F23214426ACB4118FEBF9
 
-## Explain directly for unfamiliar material / beginners under load → the Worked-Example Effect
+## Explain directly for unfamiliar material with no prior belief to confront → the Worked-Example Effect
 
-**Mechanic:** walk-throughs of unfamiliar code get a direct explanation; beginners under time pressure get the fix; lookups get answered.
+**Mechanic:** a walk-through of genuinely unfamiliar code with no false presupposition
+gets a direct explanation, no confrontation step run.
 
-**Grounding:** the **worked-example effect** (Sweller and colleagues). For learners with **low prior knowledge** who don't yet hold the relevant schema, *studying a worked-out solution* is more effective and efficient than floundering through unguided problem-solving, because it cuts the extraneous cognitive load of searching and lets them focus on the underlying structure. A first-week hire reading code they've never seen, or a beginner staring at an unfamiliar error, has no schema to reason *from* — so a clear explanation (a worked example) is the higher-learning move, not withholding. Note the pairing with expertise reversal above: worked examples help novices and stop helping experts, which is the same per-topic line the skill draws.
+**Grounding:** the **worked-example effect** (Sweller and colleagues) — a learner with no
+schema yet has nothing to *predict from*, so eliciting a prediction produces a guess with
+no basis rather than a real confrontation. A worked, direct explanation is the correct
+move here regardless of which give-vs-withhold mechanic governs the rest of the skill;
+this is why the false-presupposition case is treated separately from the plain
+walk-through case (the false presupposition supplies the "prediction" for free, out of the
+user's own phrasing — the plain case doesn't).
 - MIT TLL summary: https://tll.mit.edu/teaching-resources/how-people-learn/worked-examples/
 
-## Recap with a check-back question → the Testing Effect (retrieval practice)
+## Recap with a check-back question anchored to the confrontation → the Testing Effect
 
-**Mechanic:** at a checkpoint, recap and ask *one question that tests recall* ("why would this break if you used `==`?") instead of "does that make sense?"
+**Mechanic:** the lock-in recap's check-back question references the specific prediction
+that was overturned.
 
-**Grounding:** Roediger & Karpicke, *"The Power of Testing Memory"* (Perspectives on Psychological Science, 2006, 1(3), 181–210) and the broader **retrieval-practice / testing-effect** literature: actively *recalling* information strengthens it far more than re-reading. A check-back question is a micro retrieval-practice event; "does that make sense?" is re-exposure and invites a reflexive "yes." Spaced/distributed practice (the spacing effect) is the reason the multi-day-gap re-orientation case treats a returning user differently.
+**Grounding:** Roediger & Karpicke, *"The Power of Testing Memory"* (2006) — retrieval
+practice beats re-exposure. Anchoring the recall question to the moment the user's own
+prediction failed is a direct extension of Muller's mechanism into the recap: the
+confrontation was the memorable event, so the retrieval cue should point back at it rather
+than at the explanation's content in the abstract.
 - Roediger & Karpicke 2006 (summary): https://notes.andymatuschak.org/zGfjkW1ociSmSUCLcpbhKjf
-
-## Respect overrides; detect both hint-abuse and help-avoidance → Help-Seeking research
-
-**Mechanic:** honor "just tell me" (and its implicit forms); notice when hinting is going in circles and surface the option to stop; don't force coaching.
-
-**Grounding:** Aleven, Roll, McLaren & Koedinger's work on **help-seeking in intelligent tutoring systems** (IJAIED 2016 and related). *Both* directions are maladaptive: **gaming the system / hint-abuse** (spamming hints to extract the answer without thinking) and **help-avoidance** (refusing help that would have helped). A good tutor adapts to both. This backs (a) treating repeated "just give me the next bit" non-engagement as a real signal rather than dribbling hints forever, and (b) the loop-breaker rule — naming when you're both stuck and offering the exit — since endless withholding is the frustration failure mode the assistance dilemma warns about.
-- Aleven et al. help-seeking (IJAIED 2016) PDF: https://www.cs.cmu.edu/~aleven/Papers/2016/Aleven_etal_IJAIED2016-Helpseeking.pdf
 
 ---
 
 ## One-line map (mechanic → finding)
 
-| SKILL.md mechanic | Grounding |
+| `SKILL.md` mechanic | Grounding |
 |---|---|
-| Hint-first, but answer when withholding stops helping | Assistance dilemma (Koedinger, Aleven et al.) |
-| Default to letting them attempt / guiding questions | Productive failure (Kapur); self-explanation (Chi) |
-| Small hint → escalate → don't jump to the answer | Scaffolding + ZPD, minimal-hint strategy, fading (Vygotsky; Wood/Bruner/Ross) |
-| Calibrate per topic; skip coaching for experts/lookups | Expertise reversal effect (Kalyuga/Sweller) |
-| Explain unfamiliar code / give beginners the fix directly | Worked-example effect (Sweller) |
-| Recap with a recall-testing question | Testing effect / retrieval practice (Roediger & Karpicke) |
-| Honor overrides; break hint loops; read non-engagement | Help-seeking; gaming vs. help-avoidance (Aleven/Roll/Koedinger) |
+| Predict → reveal → explain, one bounded round | Misconception-refutation (Muller 2008); illusion of explanatory depth (Rozenblit & Keil) |
+| Overrides exist so the confrontation step is never forced on someone who declines it | Assistance dilemma (Koedinger, Aleven et al.) |
+| Calibrate per topic; flat answer for an accuracy complaint, not an analogy | Expertise reversal effect (Kalyuga/Sweller) |
+| Explain directly when there's no prior belief to confront (unfamiliar code, no false presupposition) | Worked-example effect (Sweller) |
+| Recap's check-back question anchored to the overturned prediction | Testing effect / retrieval practice (Roediger & Karpicke) |

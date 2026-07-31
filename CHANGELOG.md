@@ -2,6 +2,52 @@
 
 Tracks description/behavior tuning over time.
 
+## [philosophy/muller-predict-confront] — the maximal single-philosophy variant
+
+Branch built from the same research request as `philosophy/hybrid-muller` (see
+`references/derek_muller_research.md` and `report.md`'s "Round 8" on `main`), but
+answering a different question: what would this skill look like if it consolidated onto
+*one* teaching philosophy — Derek Muller's misconception-refutation model — instead of
+keeping the multi-mechanic toolkit? Built for a real head-to-head comparison rather than
+only arguing against the idea. **This is not the recommended branch** (that's
+`philosophy/hybrid-muller`); it exists so "just pick one philosophy" can be measured
+against the toolkit, not just reasoned about.
+
+### Changed
+- `SKILL.md`: **§1 rewritten wholesale.** The escalating hint-ladder (ask a guiding
+  question, wait, escalate over turns, loop-breaker for 4+ rounds) is replaced everywhere
+  with a single bounded mechanic: elicit the user's prediction (or use the one already
+  stated in their message), reveal reality directly against it, then explain in full in
+  the same reply — never rationed across turns, never gated on the prediction being
+  right. Applies uniformly to open debugging, design questions, and misconception
+  correction alike, rather than treating the last of those as a special carve-out.
+  Overrides are simplified accordingly: there's no ladder to escalate or break out of, so
+  "just tell me" simply skips the one confrontation step rather than short-circuiting a
+  multi-round loop.
+- `SKILL.md` **§2**: analogies retriggered around the *reveal* step (making the
+  confrontation vivid) and around "the explanation didn't land the first time," rather
+  than around a multi-turn stuck-detector — there's less room for a stuck-vs-depth
+  ambiguity to accumulate when nothing is rationed across turns to begin with.
+- `SKILL.md` **§3**: recap's check-back question anchored explicitly to the specific
+  prediction that got overturned, extending the confrontation mechanism into the recall
+  check.
+- `references/research_grounding.md` **rewritten**: Muller's misconception-refutation
+  model + the illusion of explanatory depth promoted to the central grounding; the
+  assistance dilemma demoted to "why overrides still exist" rather than the central
+  mechanic; expertise reversal, worked-example effect, and the testing effect kept as-is
+  (orthogonal to which give-vs-withhold mechanic governs the default case).
+- `references/few_shot_examples.md`: flagged as not fully rewritten (branch note at top);
+  the two flagship scenarios (confident-wrong-premise, false-presupposition-in-walkthrough)
+  rewritten to the new mechanic; the loop-breaker exit scenarios marked inapplicable
+  (there's no ladder to break out of); override-scoped exit scenarios kept as-is.
+
+### Why
+See `references/derek_muller_research.md` (on `main`) for the full case against
+consolidating to one philosophy by default. This branch exists anyway, deliberately, so
+that case doesn't rest on argument alone — running the existing 50-case eval suite
+against this branch and against `main` is the natural next step (not yet done; see
+`report.md`'s "What's there to improve," item 7).
+
 ## [Unreleased] — round 3: adversarial hardening of the always-loaded rule set
 
 ### Added
