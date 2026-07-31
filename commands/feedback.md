@@ -1,0 +1,86 @@
+---
+description: Submit AB-test feedback on this coding-learning-coach session (skill vs. baseline) as a GitHub issue
+argument-hint: [optional: condition, rating, comment, or a scoping note like "just the debugging part"]
+allowed-tools: Bash(gh issue create:*), Bash(gh auth status:*), Bash(gh api user:*)
+---
+
+You are filing one piece of AB-test feedback for the `coding-learning-coach` skill. The destination is
+the private repo `darrensimmx/coding-learning-coach-feedback` — every submission becomes one GitHub
+issue there. Follow these steps in order. Do not skip the preview/confirmation step under any
+circumstances — an issue must never be posted without the tester explicitly approving what will be sent.
+
+Arguments (if any) are here: $ARGUMENTS. They may contain any combination of: the condition, a 1-5
+rating, a free-text comment, and/or a scoping instruction for the transcript (e.g. "just the last part,"
+"skip the setup"). Use whatever is present; ask for whatever is missing. Don't re-ask for something
+already supplied.
+
+## 1 — Determine condition
+
+Decide whether this session ran with the coding-learning-coach skill active or as a baseline
+(no-skill) run. Infer it from the conversation if it's clear (e.g. the skill's hint-first behavior
+visibly fired, or this is plainly a plain-Claude session with no coaching behavior). If it's genuinely
+ambiguous, ask the tester directly: "Was this session running with the skill active, or baseline (no
+skill)?" Do not guess silently on a real ambiguity.
+
+## 2 — Collect rating and comment
+
+If not already given in the arguments, ask for:
+- A 1-5 rating (how well this session went for its condition).
+- A short free-text comment: what worked, what didn't, anything specific about hinting/calibration/
+  overrides/recap behavior worth noting.
+
+Keep this to one question if both are missing — don't interrogate the tester turn by turn.
+
+## 3 — Assemble the transcript
+
+Default to the full current conversation, formatted as a readable transcript (role-labeled turns).
+If the arguments or the tester's answer include a scoping instruction (e.g. "just the debugging
+part," "skip the setup," "last 3 turns"), narrow the transcript to that range instead of including
+everything. When in doubt about where a narrowed range starts or ends, err toward including a little
+more context rather than less.
+
+## 4 — Build the issue
+
+- **Title:** `[<condition>] rating <n>/5 — <first ~6 words of the comment>`
+  where `<condition>` is `skill` or `baseline`.
+- **Body:** a short metadata block, then the comment, then the transcript in a fenced code block:
+
+  ```
+  **Condition:** skill|baseline
+  **Rating:** n/5
+  **Date:** <today, ISO format>
+  **Tester:** <gh-authenticated handle, via `gh api user --jq .login`>
+
+  ### Comment
+  <free-text comment>
+
+  ### Transcript
+  ```
+  <role-labeled transcript>
+  ```
+  ```
+- **Labels:** `condition:skill` or `condition:baseline`, plus `rating:<n>`.
+
+## 5 — Preview and confirm
+
+Show the tester the exact title, labels, and body you are about to post (the full body, not a
+summary — they need to see the actual transcript text that would become public within the repo's
+collaborators). Ask for explicit confirmation ("post this?"). If they decline or ask for changes,
+revise and preview again, or stop entirely with nothing posted — do not post on an ambiguous or
+implied yes.
+
+## 6 — Submit
+
+Once confirmed, run:
+
+```
+gh issue create --repo darrensimmx/coding-learning-coach-feedback \
+  --title "<title>" \
+  --body "<body>" \
+  --label "condition:<skill|baseline>" \
+  --label "rating:<n>"
+```
+
+Report the resulting issue URL back to the tester as confirmation. If `gh issue create` fails (e.g.
+the tester isn't a collaborator on the private repo yet), show the actual error and point them at
+`commands/README.md` for setup steps rather than retrying blindly.

@@ -41,6 +41,9 @@ coding-learning-coach/
 │   ├── behavior_evals.json              # scenario prompts + pass criteria (50 cases)
 │   ├── adversarial_findings.md          # red-team pass: 15 breaking scenarios found
 │   └── adversarial_findings_response.md # fixes + citations for each finding
+├── commands/
+│   ├── feedback.md                      # /feedback slash command: AB-test feedback → GitHub issue
+│   └── README.md                        # setup + usage for /feedback
 └── report.md                            # eval methodology, results, and coverage write-up
 ```
 
@@ -75,6 +78,11 @@ No flag or magic phrase needed once installed — it triggers automatically off 
 **To see the override system hold up:** say "skip the hinting for this whole conversation," then ask an unrelated debugging question a few turns later — it should stay direct without you having to repeat the override.
 
 **What counts as a bug, not intended behavior:** a lookup getting Socratically quizzed, a "just tell me" getting ignored, or a plain delegation request getting a lecture instead of the code. `SKILL.md` is the source of truth if a response looks off — worth checking whether the spec actually calls for what happened before assuming it's broken.
+
+**Submitting AB-test feedback.** If you're testing this skill and want to contribute to the head-to-head
+data mentioned below, run `/feedback` at the end of a session (skill or baseline) to file structured
+feedback — condition, rating, comment, and the transcript — as a GitHub issue. See
+[`commands/README.md`](commands/README.md) for setup.
 
 ## Status / rigor
 
