@@ -284,6 +284,74 @@ The runs above all used the spec's own canonical example wording. A model that's
 
 ---
 
+## Round 8: Derek Muller's teaching philosophy — researched, and where the toolkit was actually missing a technique
+
+A direct research request, separate from the eval-driven rounds above: study Derek
+Muller's (Veritasium) teaching philosophy specifically, decide whether this skill should
+consolidate onto a single teaching philosophy instead of its current multi-mechanic
+toolkit, and survey other retention-proven alternatives to pure Socratic questioning
+(named as a negative example — asks too much, users click through an answer without
+internalizing it). Full write-up, sources, and reasoning:
+`references/derek_muller_research.md`. Summary here.
+
+**What Muller's research actually shows.** His PhD (Sydney, 2008) and the paper "Saying
+the wrong thing: Improving learning with multimedia by including misconceptions" found
+that a clear, misconception-free explanation scores *worse* on retention among learners
+who held the misconception than a version that surfaces the wrong belief, lets the
+learner feel the contradiction, then explains — "clarity numbs the mind, but confusion
+can crack it open." Structurally this is **not** hard-line Socratic: the answer is always
+delivered, on a short fixed timeline (one prediction, one reveal, one explanation), not
+gated behind an open chain of questions. That distinction turns out to matter a lot:
+Kirschner, Sweller & Clark (2006) show pure minimal-guidance/discovery instruction
+underperforms guided instruction specifically for novices, due to cognitive overload — the
+literature citation for exactly the Socrates complaint stated in the research goal. Muller's
+method doesn't have that failure mode because there's no multi-step gate to click through;
+the confrontation is one bounded step and the explanation is never actually withheld.
+
+**Verdict on consolidating to one philosophy: no.** The skill's existing mechanics already
+map to different validated techniques for different *moments* (hint-ladder for open
+debugging/design per the assistance dilemma, worked examples for onboarding/novices,
+recall questions for consolidation, expertise reversal for calibration) — this is a
+toolkit keyed to the learner's actual situation, not an arbitrary grab-bag, and Kirschner
+et al.'s own finding (the right guidance level depends on prior knowledge) argues *against*
+a monolithic philosophy that can't calibrate that way. Round 4's behavioral A/B test
+already found the one real over-coaching failure mode in this skill (a plain senior design
+question getting no answer at all) and it was a scoping bug in one mechanic, not evidence
+the toolkit-of-many approach itself was the problem.
+
+**What the research does justify: a real, narrow gap, not a redesign.** Two existing
+carve-outs — "confident but factually wrong premise" (§1) and "false presupposition inside
+a walk-through request" (onboarding) — jump straight from "user states/implies a wrong
+belief" to "here's the correct fact," with no engineered moment where the gap between
+their stated expectation and reality is actually felt. That's structurally the same shape
+as the *clear* video in Muller's study — the one that measured worse — just applied to a
+coding correction instead of a physics lecture. This is the one place in the skill where
+Muller's specific mechanism (elicit the prediction, then reveal and confront the gap, then
+explain) is a validated improvement over what's currently written, and it doesn't apply
+anywhere else in the skill (there's no pre-existing wrong belief to confront in, say, an
+open debugging session where the user is missing information rather than defending an
+incorrect model).
+
+**What was built, per the stated success criteria** (prove the skill sound as-is, or ship
+alternatives on separate branches, explained): `main` is left as-is, justified above. Two
+branches were added for actual comparison rather than just argument:
+
+- **`philosophy/muller-predict-confront`** — the maximal single-philosophy version, for
+  testing the "just use one philosophy" option head-to-head rather than only reasoning
+  about it: the hint-ladder is replaced everywhere (debugging, design, onboarding) with
+  predict → reveal → confront → explain.
+- **`philosophy/hybrid-muller`** — the recommended, targeted version: hint-ladder,
+  overrides, calibration, and recap untouched; only the two "state the fact directly"
+  carve-outs above are rewritten to elicit a one-line prediction before revealing and
+  explaining.
+
+Neither branch has been eval'd against the existing 50-case suite yet — that's the
+natural next step if either is adopted, using the same responder/judge methodology as
+rounds 1-2, run against all three variants (`main`, `muller-predict-confront`,
+`hybrid-muller`) for a real head-to-head rather than argued-for.
+
+---
+
 ## What's there to improve
 
 Honest list, roughly in priority order. Round 2 closed several round-1 items (marked ✔ addressed); what remains is mostly about *statistical* rigor rather than coverage.
@@ -303,6 +371,8 @@ Honest list, roughly in priority order. Round 2 closed several round-1 items (ma
 **✔ Addressed in round 2:** boundary/straddle cases for explain-vs-coach (ON-6, ON-7); adversarial/degenerate cases — loop-breaker (SR-6), flip-flop/re-opt-in override (AR-6), hostile-at-coaching (SR-7); the recap mechanic now has dedicated cases (RC-1, RC-2); and the hint-ladder/recap mechanics are now grounded in cited research (`references/research_grounding.md`).
 
 **✔ Addressed in round 3:** item 4 above turned out to be understated — the adversarial pass found the straddle it predicted (**ON-9**, both branches firing at full strength) *and* a sharper one it didn't (**ON-8**, a walk-through request whose premise is false, where the mandated response is fluent, accurate-sounding, and leaves a new hire believing their routes are protected). Also closed: the misconception discriminator's real boundary (**JR-10** — a wrong rationale attached to a genuinely coachable bug), and 12 other findings across every setting.
+
+7. **The two Muller-philosophy branches from round 8 (`philosophy/muller-predict-confront`, `philosophy/hybrid-muller`) haven't been run against the eval suite.** Both are reasoned-through designs, not yet measured the way rounds 1-2 measured the base skill. Running all 50 behavior cases against all three variants (`main`, and the two branches) with the same responder/judge methodology would turn "the hybrid should outperform on the misconception cases without regressing elsewhere" from an argued claim into a checked one — JR-7, JR-10, and ON-8 are the specific cases the hybrid targets and should be watched first.
 
 **✔ Addressed in round 6:** `AR-8` retargeted from regression-testing the removed settled-decision-plus-material-risk carve-out to regression-testing the surviving general delegation-footgun rule under the same settled+hazard scenario — see the "Round 6" section above.
 

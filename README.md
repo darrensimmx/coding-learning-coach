@@ -106,6 +106,22 @@ The behavior has been eval'd: 50 scenario cases (heavy on ambiguous ones) plus 1
 
 **Scope discipline pass.** Not every rule that survives red-teaming earns a permanent place. One (a precedence rule for delegation requests that carry both a "this decision is settled" instruction and a real security hazard, added after an adversarial finding) was cut because it didn't trace back to either annoyance in "Why this exists" above — it solved a real problem, just not one this skill was built to solve. See `report.md`'s "Round 6" for the full audit; the eval suite (`AR-8`) was retargeted to match rather than left testing the removed rule.
 
+**Considered and rejected: consolidating onto a single teaching philosophy** (e.g. Derek
+Muller's misconception-refutation model from Veritasium, or pure Socratic questioning).
+Researched in depth — see [`references/derek_muller_research.md`](references/derek_muller_research.md)
+and `report.md`'s "Round 8" — because a monolithic philosophy can't calibrate guidance
+level to the learner's actual prior knowledge the way this skill's per-mechanic toolkit
+does, and the literature backs the toolkit approach over a single lens (Kirschner, Sweller
+& Clark 2006 on why minimal-guidance/discovery instruction specifically fails novices —
+the citation behind the "Socrates asks too much" concern this research pass was checking).
+One real, narrow gap did surface: two existing carve-outs correct a wrong belief directly
+with no confrontation step, where Muller's research shows a one-line prediction-then-reveal
+outperforms a clean correction. Two branches implement alternatives for actual comparison
+rather than argument alone: [`philosophy/muller-predict-confront`](../../tree/philosophy/muller-predict-confront)
+(maximal single-philosophy variant, for testing "just pick one" head-to-head) and
+[`philosophy/hybrid-muller`](../../tree/philosophy/hybrid-muller) (the recommended targeted
+fix — only the two affected carve-outs change).
+
 Planned:
 - [x] Ground the hint-ladder and recap-timing mechanics in cited learning-science research → `references/research_grounding.md`
 - [x] Expand `evals/` with a real trigger-accuracy pass and a broad behavior suite → `evals/` + `report.md`
