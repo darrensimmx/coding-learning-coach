@@ -38,7 +38,10 @@ Type `/feedback` at the end of a test session — with the skill active, or as a
 skill installed. Claude will:
 
 1. Work out (or ask) whether this was a skill or baseline run.
-2. Ask for a 1-5 rating and a short comment, if you haven't already given them.
+2. Ask for a 1-5 rating, which underlying model the session ran on (e.g. Claude Sonnet 5, GPT-5,
+   Gemini 3 — this skill runs across multiple Agent Skills-compatible tools, and the live behavioral
+   verification so far only covers Claude, so this matters for interpreting your feedback), and a
+   short comment, if you haven't already given them.
 3. Pull together the conversation transcript — the whole thing by default; say something like "just
    the debugging part" if you want it narrowed.
 4. Show you the *exact* title, labels, and body it's about to post, and wait for your explicit go-ahead.
@@ -49,7 +52,7 @@ you pasted during the session, so check it before saying yes.
 
 You can also front-load the arguments to skip some of the back-and-forth, e.g.:
 ```
-/feedback skill, 4/5, hinting felt natural and didn't get in the way
+/feedback skill, 4/5, Claude Sonnet 5, hinting felt natural and didn't get in the way
 ```
 
 ## Scope
