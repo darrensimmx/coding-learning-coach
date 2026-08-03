@@ -41,6 +41,41 @@ questions, no waiting for the viewer to derive the physics themselves, and no am
 about whether/when the answer arrives. The "difficulty" is a single, bounded, engineered
 moment of being wrong — not open-ended withholding.
 
+## 1b. The mechanism underneath Muller's method: information-gap theory
+
+Muller's own explanation ("clarity numbs the mind, but confusion can crack it open") names
+an effect without naming its engine. The engine has its own, older citation: **Loewenstein
+(1994), "The Psychology of Curiosity: A Review and Reinterpretation"** (*Psychological
+Bulletin*). Loewenstein's information-gap theory: curiosity is triggered when attention
+lands on a *gap* between what someone knows and what they don't — and critically, the gap
+has to be *salient*, which requires the person to already have enough context to notice
+something is missing. Complete ignorance produces no curiosity; partial knowledge that's
+suddenly shown to be incomplete does. Gap size also predicts intensity — a small, sharp gap
+("I'm sure this returns X... wait, does it?") pulls harder than a vague, large one.
+
+**This splits Muller's single-sounding mechanism into two distinct jobs, worth naming
+separately:**
+
+- **Creating the gap is what captures attention in the first place** — Loewenstein's
+  contribution. Asking "what do you expect this to print?" (or noticing the user already
+  stated an expectation) is what makes a passive reader into someone with something at
+  stake in the next sentence.
+- **Closing the gap in a way that overturns rather than just supplies information is what
+  makes the correction *stick*** — Muller's contribution, specific to *wrong* prior
+  beliefs. A gap can be closed by simply filling in missing information (satisfies
+  curiosity, no retention claim either way); Muller's finding is narrower and stronger:
+  when the gap closes by *contradicting a belief the learner actually held*, that specific
+  shape of closure outperforms a clean explanation on retention.
+
+They're not the same claim, and conflating them would overclaim: Loewenstein's theory is
+about attention generally (works for missing information the learner never had a wrong
+belief about — a mystery, an open question); Muller's finding is specifically about
+correcting misconceptions. The two carve-outs this skill's branches address (§3 below) are
+squarely in Muller's territory — a *wrong belief*, not just missing information — so both
+citations apply together there: eliciting the prediction is what makes the user's belief
+salient enough to notice as a gap (Loewenstein), and revealing it as *wrong* rather than
+just incomplete is what makes the correction outperform a flat statement of fact (Muller).
+
 ## 2. Why that's a different mechanism than Socratic questioning, precisely
 
 The user's own critique of Socratic tutoring — "asks too much, users will just click
@@ -185,5 +220,7 @@ branches.
 - [Derek Muller: The key to effective educational science videos (TEDxSydney)](https://www.youtube.com/watch?v=RQaW2bFieo8)
 - [Derek Muller PhD thesis, "Designing Effective Multimedia for Physics Education" — summary](https://www.bobvanvliet.com/notes/designing-effective-multimedia-for-physics-education/)
 - [Illusion of explanatory depth — Wikipedia](https://en.wikipedia.org/wiki/Illusion_of_explanatory_depth)
+- [Loewenstein (1994) information-gap theory of curiosity — overview](https://psychologyfanatic.com/information-gap-theory/)
+- [Golman & Loewenstein, "Information Gap Theory" (2016) — PDF](https://www.cmu.edu/dietrich/sds/docs/golman/Information-Gap%20Theory%202016.pdf)
 - [Kirschner, Sweller & Clark (2006), "Why Minimal Guidance During Instruction Does Not Work" — PDF](https://research.ou.nl/ws/files/1015152/Why%20minimal%20guidance%20during%20instruction%20does%20not%20work.pdf)
 - [Desirable Difficulties: Bjork's 5 Principles](https://www.structural-learning.com/post/desirable-difficulties)
