@@ -16,14 +16,30 @@ withhold mechanism itself.
 
 ---
 
-## The central mechanic → Misconception-Refutation (Muller) and the Illusion of Explanatory Depth
+## The central mechanic → two stacked findings, one per step
 
 **Mechanic:** for any reasoning/debugging/design question, elicit the user's prediction
-(or use the one already stated in their message), reveal reality directly against that
-stated prediction, then explain in full — one bounded round, the explanation never
-rationed or gated.
+(or use the one already stated in their message) — step 1 — then reveal reality directly
+against that stated prediction and explain in full — steps 2-3 — one bounded round, the
+explanation never rationed or gated.
 
-**Grounding:** Muller's PhD thesis (*"Designing Effective Multimedia for Physics
+This is genuinely two mechanisms stacked, each with its own citation, not one finding
+doing double duty:
+
+**Step 1 (elicit) → Information-Gap Theory of Curiosity (Loewenstein).** Loewenstein
+(1994), *"The Psychology of Curiosity: A Review and Reinterpretation"* (Psychological
+Bulletin): curiosity is triggered when attention lands on a *gap* between what someone
+knows and doesn't — and the gap has to be **salient**, which requires enough context to
+notice something is missing at all. An unstated assumption sitting silently behind a
+question isn't a gap the user has noticed yet; asking for (or surfacing) the prediction is
+what makes it one. This is why step 1 isn't skippable even when the eventual reveal would
+be identical either way — without it, the reveal in step 2 lands on a reader with nothing
+at stake in it.
+- Loewenstein 1994 overview: https://psychologyfanatic.com/information-gap-theory/
+- Golman & Loewenstein, "Information Gap Theory" (2016), fuller formal treatment: https://www.cmu.edu/dietrich/sds/docs/golman/Information-Gap%20Theory%202016.pdf
+
+**Steps 2-3 (reveal, explain) → Misconception-Refutation (Muller) and the Illusion of
+Explanatory Depth.** Muller's PhD thesis (*"Designing Effective Multimedia for Physics
 Education,"* University of Sydney, 2008) and Muller, Bewes, Sharma & Reimann, *"Saying the
 wrong thing: Improving learning with multimedia by including misconceptions"* (Journal of
 Computer Assisted Learning, 2008): a clear, misconception-free explanation of a physics
@@ -37,6 +53,21 @@ with without the underlying belief updating; making the user's own prediction fa
 visibly is what converts "I was told" into "I noticed."
 - PhD thesis (summary): https://www.bobvanvliet.com/notes/designing-effective-multimedia-for-physics-education/
 - Illusion of explanatory depth (overview): https://en.wikipedia.org/wiki/Illusion_of_explanatory_depth
+
+**Why both are needed and neither substitutes for the other:** Loewenstein's theory alone
+would justify eliciting a prediction for *any* question with missing information, whether
+or not the user's prior belief was wrong — but it says nothing about *what kind* of reveal
+makes a correction stick. Muller's finding is the narrower, stronger claim that supplies
+that: specifically when the gap being closed is a **wrong belief**, revealing it that way
+outperforms a clean explanation. Applied to this branch's design questions and open
+debugging (not just literal misconceptions): Loewenstein still justifies eliciting a
+leaning/guess before answering, but Muller's retention claim is weakest there, since the
+user is often missing information rather than defending an incorrect model — worth
+flagging as the part of this branch's "apply it everywhere" bet that rests on the weaker
+half of the citation. See `references/derek_muller_research.md` (on `main`) for the case
+that this matters enough to keep the mechanism scoped to actual misconceptions
+(`philosophy/hybrid-muller`) rather than applied by default everywhere, as this branch
+does.
 
 **Why this replaces the hint-ladder (assistance dilemma) as the central mechanic here, and
 why that's a real design bet, not a strict improvement:** the assistance dilemma
@@ -109,7 +140,8 @@ than at the explanation's content in the abstract.
 
 | `SKILL.md` mechanic | Grounding |
 |---|---|
-| Predict → reveal → explain, one bounded round | Misconception-refutation (Muller 2008); illusion of explanatory depth (Rozenblit & Keil) |
+| Step 1 — elicit the prediction | Information-gap theory of curiosity (Loewenstein 1994) |
+| Steps 2-3 — reveal, then explain | Misconception-refutation (Muller 2008); illusion of explanatory depth (Rozenblit & Keil) |
 | Overrides exist so the confrontation step is never forced on someone who declines it | Assistance dilemma (Koedinger, Aleven et al.) |
 | Calibrate per topic; flat answer for an accuracy complaint, not an analogy | Expertise reversal effect (Kalyuga/Sweller) |
 | Explain directly when there's no prior belief to confront (unfamiliar code, no false presupposition) | Worked-example effect (Sweller) |

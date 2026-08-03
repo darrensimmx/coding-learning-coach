@@ -1,6 +1,55 @@
 # coding-learning-coach
 
+> **You are on `philosophy/muller-predict-confront`, a comparison branch — not `main`,**
+> and **not the recommended branch** (that's `philosophy/hybrid-muller`). Everything below
+> describes the base skill's framing; this section is the actual diff. See
+> ["What's different on this branch"](#whats-different-on-this-branch) before reading
+> further if you landed here directly.
+
 A [Claude Agent Skill](https://github.com/anthropics/skills) that turns Claude into a calibrated coding coach: hint-first instead of answer-first, skill level assessed per topic rather than per person, and a scoped override system so coaching never gets in the way of someone who just needs to ship.
+
+## What's different on this branch
+
+This is the **maximal** of two comparison branches testing Derek Muller's (Veritasium)
+teaching philosophy against `main`'s multi-mechanic toolkit — built to let "just
+consolidate onto one philosophy" be measured head-to-head rather than only argued about.
+Full research, and the case *against* this being the better default, live on `main`:
+[`references/derek_muller_research.md`](../../blob/main/references/derek_muller_research.md)
+and `report.md`'s "Round 8".
+
+**The structural change: `main`'s escalating hint-ladder is gone, entirely.** `main`
+resolves the give-vs-withhold tension by rationing hints across turns, escalating only
+when a hint doesn't land, with an explicit loop-breaker for when that escalation stalls.
+This branch resolves it differently: every reasoning/debugging/design question gets
+exactly **one bounded round** — elicit the user's prediction (or use the one already in
+their message), reveal reality against it, then explain in full, always, in the same
+reply. There is no multi-turn escalation and no loop-breaker, because nothing is rationed
+across turns to begin with.
+
+| | `main` | This branch |
+|---|---|---|
+| Open debugging/design question | Guiding question → wait → escalate over turns → loop-breaker if stuck | One prediction elicited, one reveal, full answer immediately after — every time |
+| Misconception correction (`is` vs `==`) | States the correct fact directly (or, on `philosophy/hybrid-muller`, one confrontation round) | Same one-round predict → reveal → explain, no special-casing — this *is* the default mechanic, not a carve-out |
+| Walk-through with a false presupposition | Corrects the premise in one line, then explains | Same one-round mechanic applied to what the code does |
+| Onboarding walk-through, no false premise | Direct explanation (worked-example effect) | Unchanged — still a direct explanation; there's no prediction to elicit with nothing to predict from |
+| Recap check-back question | Tests recall of the concept generally | Anchored explicitly to the specific prediction that got overturned |
+
+**Why this is a real design bet, not a strict upgrade** (stated plainly in
+`references/research_grounding.md` on this branch): Muller's research is about
+*correcting an existing wrong belief*, tested in a physics-misconception context. Applying
+it as the default for *every* reasoning question — including ones where the user is
+missing information rather than defending an incorrect model — is the part `main`'s
+research write-up argues against. This branch exists so that argument doesn't rest on
+reasoning alone; running the existing eval suite against `main`, this branch, and
+`philosophy/hybrid-muller` is the natural next step (not yet done).
+
+**Also cited on this branch, in addition to Muller:** Loewenstein's information-gap theory
+of curiosity (1994) — the mechanism behind *why* step 1 (eliciting the prediction) works
+at all, separate from why Muller's specific reveal-a-wrong-belief shape is what makes a
+correction stick. See `SKILL.md`'s Philosophy section and
+`references/research_grounding.md` for both citations and how they stack.
+
+---
 
 ## What it actually changes
 

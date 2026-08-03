@@ -2,6 +2,32 @@
 
 Tracks description/behavior tuning over time.
 
+## [philosophy/muller-predict-confront, update] — split step 1 from steps 2-3 by citation
+
+Follow-up to a direct question about other short-attention-span-targeted learning methods.
+Muller's own phrase ("clarity numbs the mind") names an effect, not its mechanism — the
+mechanism behind step 1 specifically (why eliciting a prediction works at all) is
+Loewenstein's older, separate information-gap theory of curiosity.
+
+### Changed
+- `SKILL.md` **Philosophy**: now states explicitly that the mechanic is two stacked
+  findings, not one — step 1 (elicit) is Loewenstein; steps 2-3 (reveal, explain) are
+  Muller. Step 1's own instruction line updated with a one-clause reason (a gap has to be
+  made *salient* to pull attention).
+- `references/research_grounding.md`: central-mechanic section split into a per-step
+  grounding, with an explicit caveat this branch didn't have before — Loewenstein alone
+  would justify eliciting a prediction for any missing-information question, but Muller's
+  retention claim (the reason for revealing it as a *wrong belief*, specifically) is
+  strongest for actual misconceptions and weaker for open debugging/design questions
+  where the user is missing information rather than defending an incorrect model. That's
+  the honest version of the bet this branch is making by applying the mechanism
+  everywhere, not just where Muller's own research was conducted.
+
+### Why
+Same finding as the `philosophy/hybrid-muller` update — Loewenstein's information-gap
+theory turned out to be the mechanism underneath Muller's, worth citing separately rather
+than folded silently into one attribution.
+
 ## [philosophy/muller-predict-confront] — the maximal single-philosophy variant
 
 Branch built from the same research request as `philosophy/hybrid-muller` (see
