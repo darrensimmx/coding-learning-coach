@@ -114,13 +114,31 @@ level to the learner's actual prior knowledge the way this skill's per-mechanic 
 does, and the literature backs the toolkit approach over a single lens (Kirschner, Sweller
 & Clark 2006 on why minimal-guidance/discovery instruction specifically fails novices —
 the citation behind the "Socrates asks too much" concern this research pass was checking).
+The write-up also surveys other attention/retention-proven techniques beyond Socratic
+questioning (desirable difficulties, the worked-example effect, elaborative interrogation,
+the protégé effect, and Loewenstein's information-gap theory of curiosity — the mechanism
+underneath *why* Muller's method captures attention at all, distinct from why it makes a
+correction stick) and checks each against what this skill already does.
+
 One real, narrow gap did surface: two existing carve-outs correct a wrong belief directly
 with no confrontation step, where Muller's research shows a one-line prediction-then-reveal
-outperforms a clean correction. Two branches implement alternatives for actual comparison
-rather than argument alone: [`philosophy/muller-predict-confront`](../../tree/philosophy/muller-predict-confront)
-(maximal single-philosophy variant, for testing "just pick one" head-to-head) and
-[`philosophy/hybrid-muller`](../../tree/philosophy/hybrid-muller) (the recommended targeted
-fix — only the two affected carve-outs change).
+outperforms a clean correction. **Two branches implement alternatives for actual
+comparison rather than argument alone — both pushed to `origin`, each with its own README
+section explaining exactly what differs from this branch:**
+
+- [`philosophy/muller-predict-confront`](https://github.com/darrensimmx/coding-learning-coach/tree/philosophy/muller-predict-confront)
+  — the maximal single-philosophy variant: `main`'s hint-ladder is replaced everywhere
+  (open debugging, design, misconception correction alike) with Muller's predict → reveal
+  → explain, for testing "just pick one philosophy" head-to-head rather than only arguing
+  against it. **Not recommended** — see its README's "What's different on this branch" for
+  why this is a real design bet, not a strict upgrade.
+- [`philosophy/hybrid-muller`](https://github.com/darrensimmx/coding-learning-coach/tree/philosophy/hybrid-muller)
+  — **recommended.** `main`'s hint-ladder, overrides, calibration, and recap are untouched;
+  only the two carve-outs above gain the one-round predict → reveal → explain step. See its
+  README's "What's different on this branch" for the exact diff.
+
+Neither branch has been merged or run against the eval suite yet — see `report.md`'s "What's
+there to improve," item 7, for that as the natural next step.
 
 Planned:
 - [x] Ground the hint-ladder and recap-timing mechanics in cited learning-science research → `references/research_grounding.md`
