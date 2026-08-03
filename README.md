@@ -1,6 +1,48 @@
 # coding-learning-coach
 
+> **You are on `philosophy/hybrid-muller`, a comparison branch — not `main`.** Everything
+> below describes the base skill; this section is the diff. See
+> ["What's different on this branch"](#whats-different-on-this-branch) before reading
+> further if you landed here directly (e.g. from a GitHub link).
+
 A [Claude Agent Skill](https://github.com/anthropics/skills) that turns Claude into a calibrated coding coach: hint-first instead of answer-first, skill level assessed per topic rather than per person, and a scoped override system so coaching never gets in the way of someone who just needs to ship.
+
+## What's different on this branch
+
+`main` corrects a stated wrong belief (e.g. "I use `is` because `is` checks equality")
+with a flat, direct statement of fact — no engagement device. This branch is the
+**recommended** of two comparison branches researching whether that's actually the best
+way to make a correction stick; the other, `philosophy/muller-predict-confront`, is the
+maximal alternative (see its own README for that one). Full research and the case for
+each: [`references/derek_muller_research.md`](references/derek_muller_research.md) and
+`report.md`'s "Round 8" — both live on `main`, since this branch's job is to *implement*
+the finding, not re-argue it.
+
+**The one concrete behavior change, scoped to exactly two carve-outs in `SKILL.md` §1**
+(everything else — the hint-ladder, overrides, calibration, recap, `/btw` — is byte-for-
+byte identical to `main`):
+
+| | `main` | This branch |
+|---|---|---|
+| **Confident but factually wrong premise** (e.g. `is` vs `==`) | States the correct fact directly, briefly says why. | Elicits the one prediction the wrong belief implies, reveals it failing against a concrete case, *then* explains — one bounded round, answer never withheld. |
+| **False presupposition inside a walk-through** (e.g. "how does this middleware block unauthenticated requests" when it doesn't) | Corrects the premise in one line, then explains the mechanism. | Same predict → reveal → explain shape, applied to what the code actually does instead of a language/tool fact. |
+
+**Why the change:** Derek Muller's (Veritasium) misconception research found that a clean,
+misconception-free correction measurably *under*-corrects people who held the wrong
+belief going in — it's easy to read and agree with without the underlying belief actually
+updating. Making the user's own prediction visibly fail against reality first is what
+makes the correction land. Loewenstein's information-gap theory of curiosity explains why
+the *elicitation* step matters even before the reveal: a gap only pulls attention once it's
+made salient. Both citations, and why this is scoped to exactly these two carve-outs and
+not applied more broadly, are in `references/research_grounding.md` on this branch.
+
+**Not changed, on purpose:** the hint-ladder for open debugging/design questions. Muller's
+mechanism is validated for correcting an *existing wrong belief*; it isn't evidence for
+replacing open-ended reasoning support, where the user is missing information rather than
+defending an incorrect model. See `main`'s `references/derek_muller_research.md` §4 for
+the full argument against consolidating the whole skill onto one philosophy.
+
+---
 
 ## What it actually changes
 

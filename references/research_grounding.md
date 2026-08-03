@@ -52,13 +52,54 @@ Nothing here is load-bearing at runtime — `SKILL.md` is self-contained. This i
 **Grounding:** Roediger & Karpicke, *"The Power of Testing Memory"* (Perspectives on Psychological Science, 2006, 1(3), 181–210) and the broader **retrieval-practice / testing-effect** literature: actively *recalling* information strengthens it far more than re-reading. A check-back question is a micro retrieval-practice event; "does that make sense?" is re-exposure and invites a reflexive "yes." Spaced/distributed practice (the spacing effect) is the reason the multi-day-gap re-orientation case treats a returning user differently.
 - Roediger & Karpicke 2006 (summary): https://notes.andymatuschak.org/zGfjkW1ociSmSUCLcpbhKjf
 
-## Correcting a wrong belief → Misconception-Refutation (Muller) and the Illusion of Explanatory Depth
+## Correcting a wrong belief → two separate jobs, two separate citations
 
 **Mechanic (this branch only — `philosophy/hybrid-muller`):** the two "state the fact directly" carve-outs (confident-but-wrong premise; false presupposition inside a walk-through) now elicit a one-line prediction the user's wrong belief implies, reveal the actual behavior against that stated expectation, *then* explain — one bounded round, not a chain, and the explanation is never withheld pending the prediction.
 
-**Grounding:** Muller's PhD thesis (*"Designing Effective Multimedia for Physics Education,"* University of Sydney, 2008) and the resulting paper, Muller, Bewes, Sharma & Reimann, *"Saying the wrong thing: Improving learning with multimedia by including misconceptions"* (Journal of Computer Assisted Learning, 2008): a clear, misconception-free explanation of a physics concept scored *worse* on post-tests among students who held the misconception going in than a version that surfaced the wrong belief and refuted it before explaining. The mechanism is the same one documented independently as the **illusion of explanatory depth** (Rozenblit & Keil, 2002; construal-level follow-ups) — people rate their own understanding as deeper than it is until asked to produce or test it, at which point the gap becomes visible. Applied here: a flat correction is easy to read, agree with, and not actually update a belief from; making the user state (or be shown) what their current belief predicts, then watching it fail against the real fact, is what converts "I was told I was wrong" into "I noticed I was wrong." Muller's method is explicitly **not** open-ended withholding — the correct explanation is always delivered on a fixed, one-step timeline — which is why this is scoped as a confrontation device, not a hint, and does not chain or escalate the way §1's hint-ladder does.
+**This is two mechanisms stacked, not one, and they have separate grounding:**
+
+**1. Eliciting the prediction — why that step captures attention at all.** Loewenstein
+(1994), *"The Psychology of Curiosity: A Review and Reinterpretation"* (Psychological
+Bulletin): curiosity is triggered when attention lands on a *gap* between what someone
+knows and doesn't, and the gap has to be **salient** — the person needs enough context to
+notice something is missing at all. Asking "what would you expect this to print, given
+that?" (or noticing the user's own message already states the expectation) is what turns
+"here's a fact" into "here's something you have a stake in the next sentence of." Without
+this step, the correction that follows lands on a reader who was never made to notice they
+had a prediction to check.
+- Loewenstein 1994 overview: https://psychologyfanatic.com/information-gap-theory/
+- Golman & Loewenstein, "Information Gap Theory" (2016), fuller formal treatment: https://www.cmu.edu/dietrich/sds/docs/golman/Information-Gap%20Theory%202016.pdf
+
+**2. Revealing the gap as a *wrong belief*, not just missing information — why that
+specific closure makes the correction stick.** Muller's PhD thesis (*"Designing Effective
+Multimedia for Physics Education,"* University of Sydney, 2008) and the resulting paper,
+Muller, Bewes, Sharma & Reimann, *"Saying the wrong thing: Improving learning with
+multimedia by including misconceptions"* (Journal of Computer Assisted Learning, 2008): a
+clear, misconception-free explanation of a physics concept scored *worse* on post-tests
+among students who held the misconception going in than a version that surfaced the wrong
+belief and refuted it before explaining. The mechanism is the same one documented
+independently as the **illusion of explanatory depth** (Rozenblit & Keil, 2002;
+construal-level follow-ups) — people rate their own understanding as deeper than it is
+until asked to produce or test it, at which point the gap becomes visible. Applied here: a
+flat correction is easy to read, agree with, and not actually update a belief from; making
+the user state (or be shown) what their current belief predicts, then watching it fail
+against the real fact, is what converts "I was told I was wrong" into "I noticed I was
+wrong."
 - PhD thesis (summary): https://www.bobvanvliet.com/notes/designing-effective-multimedia-for-physics-education/
 - Illusion of explanatory depth (overview): https://en.wikipedia.org/wiki/Illusion_of_explanatory_depth
+
+**Why both, together, and only for these two carve-outs:** Loewenstein's theory alone
+would justify eliciting a prediction for *any* missing-information question, not just a
+wrong-belief one — that's not what these two carve-outs are. What makes Muller's specific
+finding apply here is that the gap being surfaced is a **wrong belief**, not an absence of
+information; that's the narrower, stronger claim (misconception-refutation beats a clean
+explanation specifically when there's a misconception to refute), and it's why this
+mechanism is scoped to these two carve-outs rather than applied to open debugging or design
+questions where the user is missing information rather than defending an incorrect model.
+Muller's method is explicitly **not** open-ended withholding either — the correct
+explanation is always delivered on a fixed, one-step timeline — which is why this is
+scoped as a confrontation device, not a hint, and does not chain or escalate the way §1's
+hint-ladder does.
 
 **Why this isn't applied skill-wide:** see `references/derek_muller_research.md` — Muller's mechanism is validated for *correcting an existing wrong belief*, not for moments where the user is missing information rather than defending an incorrect model (open debugging, design tradeoffs). Kirschner, Sweller & Clark (2006), *"Why Minimal Guidance During Instruction Does Not Work"* (Educational Psychologist 41(2)), is the citation behind keeping the rest of the skill's toolkit — including the hint-ladder — rather than replacing it: minimal-guidance/discovery instruction specifically underperforms for novices due to cognitive overload, which argues for calibrated, per-mechanic guidance (expertise reversal) over a single philosophy applied everywhere.
 
@@ -82,4 +123,5 @@ Nothing here is load-bearing at runtime — `SKILL.md` is self-contained. This i
 | Explain unfamiliar code / give beginners the fix directly | Worked-example effect (Sweller) |
 | Recap with a recall-testing question | Testing effect / retrieval practice (Roediger & Karpicke) |
 | Honor overrides; break hint loops; read non-engagement | Help-seeking; gaming vs. help-avoidance (Aleven/Roll/Koedinger) |
-| *(this branch only)* Predict → reveal → explain when correcting a wrong belief | Misconception-refutation (Muller 2008); illusion of explanatory depth (Rozenblit & Keil) |
+| *(this branch only)* Elicit the prediction, before revealing | Information-gap theory of curiosity (Loewenstein 1994) |
+| *(this branch only)* Reveal the gap as a wrong belief, then explain | Misconception-refutation (Muller 2008); illusion of explanatory depth (Rozenblit & Keil) |

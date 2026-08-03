@@ -2,6 +2,32 @@
 
 Tracks description/behavior tuning over time.
 
+## [philosophy/hybrid-muller, update] — split the confrontation mechanic into its two citations
+
+Follow-up to a direct question about other attention-targeted learning methods: Muller's
+"clarity numbs the mind" names an effect without naming what makes attention land on the
+gap in the first place. That's Loewenstein (1994), information-gap theory of curiosity —
+a distinct, earlier finding from Muller's own misconception-refutation research.
+
+### Changed
+- `SKILL.md` **Philosophy** and **§1's premise/presupposition carve-outs**: now name both
+  jobs the confrontation step does — eliciting the prediction makes the gap *salient*
+  (Loewenstein), revealing it as a wrong belief rather than just new information is what
+  makes the correction *stick* (Muller). Behavior is unchanged; this only makes explicit
+  why the step has two parts rather than being a single "ask, then answer" mechanic.
+- `references/research_grounding.md`: the misconception-refutation section split into two
+  labeled sub-grounding entries (elicitation → Loewenstein; reveal → Muller), with a note
+  on why both apply together here and not separately (the gap being surfaced is a *wrong
+  belief*, which is Muller's narrower and stronger claim — Loewenstein alone would justify
+  eliciting a prediction for any missing-information question, which isn't what these two
+  carve-outs are).
+
+### Why
+Asked directly whether other famous short-attention-span-targeted learning methods
+existed beyond Muller and Socrates; information-gap theory turned out to be the mechanism
+underneath Muller's own finding, not just an adjacent idea, so it belongs cited alongside
+it rather than as a separate technique.
+
 ## [philosophy/hybrid-muller] — targeted addition of Derek Muller's misconception-confrontation model
 
 Branch built from a direct research request (see `references/derek_muller_research.md` and
