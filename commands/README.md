@@ -37,7 +37,13 @@ There's no server or dashboard — GitHub Issues on that repo *is* the data stor
 Type `/feedback` at the end of a test session — with the skill active, or as a baseline run with no
 skill installed. Claude will:
 
-1. Work out (or ask) whether this was a skill or baseline run.
+1. Work out (or ask) whether this was a skill or baseline run. **"Skill" means the skill's behavior
+   actually visibly fired somewhere in the transcript (hinting, an override, a recap, calibration) —
+   not just that the skill file was installed.** An installed-but-never-triggered session is baseline
+   behaviorally, even though the skill was present, and should be tagged accordingly. This is a real
+   point of confusion worth double-checking before answering — if you're not sure the skill actually
+   did anything, look for concrete evidence in the transcript rather than going by what you had
+   installed.
 2. Ask for a 1-5 rating, which underlying model the session ran on (e.g. Claude Sonnet 5, GPT-5,
    Gemini 3 — this skill runs across multiple Agent Skills-compatible tools, and the live behavioral
    verification so far only covers Claude, so this matters for interpreting your feedback), and a

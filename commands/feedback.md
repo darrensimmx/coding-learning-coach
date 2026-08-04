@@ -16,11 +16,23 @@ Don't re-ask for something already supplied.
 
 ## 1 — Determine condition
 
-Decide whether this session ran with the coding-learning-coach skill active or as a baseline
-(no-skill) run. Infer it from the conversation if it's clear (e.g. the skill's hint-first behavior
-visibly fired, or this is plainly a plain-Claude session with no coaching behavior). If it's genuinely
-ambiguous, ask the tester directly: "Was this session running with the skill active, or baseline (no
-skill)?" Do not guess silently on a real ambiguity.
+**"Skill" means the skill's behavior actually showed up in this transcript — hint-first showed up,
+an override was honored, a recap fired, calibration was visible, etc. It does *not* mean the skill
+file was installed.** A session where the skill was installed but never once visibly influenced a
+response is, behaviorally, indistinguishable from baseline — no coaching behavior occurred either
+way — and must be tagged `baseline`, not `skill`. This distinction is easy to blur in the moment
+(even the skill's own developer has gotten confused by it while testing), so don't let "it's
+installed, so this must be a skill run" substitute for actually checking the transcript.
+
+Decide by reading the transcript, not by asking whether the skill was present: did its behavior
+*visibly fire* anywhere — a guiding question before an answer, an override being honored, a recap
+with a check-back question, per-topic calibration — or is this plainly a plain-Claude session with
+no coaching behavior, regardless of what was installed? If it's genuinely ambiguous after checking,
+ask the tester directly: "Looking at the transcript — did the skill's behavior actually show up
+anywhere (hinting, overrides, recaps, calibration), or did this play out like a normal Claude
+session despite being installed?" Do not guess silently on a real ambiguity, and do not accept "it
+was installed" alone as an answer — if the tester says that, ask them to point to where in the
+transcript the behavior actually appeared.
 
 ## 2 — Collect rating, model, and comment
 
