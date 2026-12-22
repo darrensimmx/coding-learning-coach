@@ -45,8 +45,7 @@ skill installed. Claude will:
    did anything, look for concrete evidence in the transcript rather than going by what you had
    installed.
 2. Ask for a 1-5 rating, which underlying model the session ran on (e.g. Claude Sonnet 5, GPT-5,
-   Gemini 3 — this skill runs across multiple Agent Skills-compatible tools, and the live behavioral
-   verification so far only covers Claude, so this matters for interpreting your feedback), and a
+   Gemini 3 — the model and client can affect the behaviors you observe), and a
    short comment, if you haven't already given them.
 3. Pull together the conversation transcript — the whole thing by default; say something like "just
    the debugging part" if you want it narrowed.
@@ -66,4 +65,4 @@ You can also front-load the arguments to skip some of the back-and-forth, e.g.:
 This is intentionally minimal: no automated variant assignment (you run both conditions yourself and
 tag which is which), no dashboard (raw `gh issue list --json` is enough for now), no public self-serve
 signup (collaborator access is granted manually per tester). See the main
-[README](../README.md#status--rigor) for how this fits into the skill's broader eval story.
+[README](../README.md#development-and-evaluation) for how this fits into the skill's broader eval story.

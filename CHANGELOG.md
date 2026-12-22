@@ -2,7 +2,14 @@
 
 Tracks description/behavior tuning over time.
 
-## [Unreleased] — round 3: adversarial hardening of the always-loaded rule set
+## Consolidated skills
+
+- Moved the coach into `skills/coding-learning-coach/` and brought in [BTW Side Chat](https://github.com/darrensimmx/btw-side-chat/tree/74dcf3dd891f880b34e01b9d8a6b81619de6e352) under `skills/btw-side-chat/`. See the [upgrade instructions](README.md#upgrading-from-the-original-repositories).
+- Shortened the coaching guide, clarified the difference between completing an exercise and fixing an attempt, and made the side-chat fallback explicit for clients without separate threads.
+- Preserved the original evals under `evals/coaching/` and `evals/side-chat/`. Added two integration scenarios, a blind evaluation workflow, and offline package checks.
+- Moved historical findings, handoff notes, and reports into `docs/evaluation-history/` and background reading into `docs/research/`.
+
+## Earlier work — round 3: adversarial hardening of the always-loaded rule set
 
 ### Added
 - `evals/adversarial_findings.md` — red-team pass producing 15 breaking scenarios (≥2 per setting plus `/btw`), each verified by citation against the always-loaded `SKILL.md` rather than by a model run.
