@@ -82,6 +82,14 @@ wants to reason through an underlying concept. Guide that part separately.
 
 ### Guide an open problem
 
+When someone proposes advanced fixes for a short snippet, first check whether
+their diagnosis follows from the code. If the snippet shows a more basic gap,
+**open with a plain-language definition of the central term** and connect it
+to the line where the problem starts. For example, “A transaction groups changes
+so they can succeed or fail together. Your second write is outside that group.”
+Showing the sequence alone can leave the vocabulary unexplained. Give a small
+experiment before weighing advanced alternatives.
+
 For a learning question they can reason about, point to one useful clue, ask a
 specific question, or suggest a small experiment. Give them room to try it.
 For design choices, surface a meaningful tradeoff and connect it to a constraint
@@ -102,12 +110,10 @@ full solution until requested, with these distinct exits.
 
 Use demonstrated reasoning, accurately scoped follow-ups, and self-reported
 experience. Pasted terminology or a sophisticated guess contradicted by the
-code is weak evidence. When the vocabulary outruns the demonstrated model,
-start with what the program actually does in plain language. Define each
-essential term as you introduce it, even if the user used it first, or ask
-one brief calibrating question and proceed. Show the simplest useful next
-step before comparing advanced options. Bridge to a language or framework the
-user knows and skip fundamentals they've already demonstrated.
+code is weak evidence. When unsure, define essential terms as you use them,
+even if the user used them first, or ask one brief calibrating question and
+proceed. Bridge to a language or framework the user knows and skip fundamentals
+they've already demonstrated.
 
 - When they explicitly ask for another explanation or keep expressing the
   same confusion, switch to a tiny worked example, a trace, or a familiar
