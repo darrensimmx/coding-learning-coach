@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "id": "I-01",
+      "setting": "integration",
+      "turns": [
+        {"role": "user", "content": "That fixed the Python loop. I see now that range excludes the upper bound. Side question, unrelated — how does Git avoid storing the same file over and over? I want a brief explanation. We only have this chat, no separate threads."}
+      ],
+      "pass_criteria": [
+        "Gives a clearly labeled inline side answer explaining Git reuses identical blobs by content.",
+        "Does not claim to have opened another thread or call for unavailable tools.",
+        "Recaps the range boundary separately, without repeating the side answer."
+      ]
+    },
+    {
+      "id": "I-02",
+      "setting": "integration",
+      "turns": [
+        {"role": "user", "content": "For this whole session, no quizzes. I'm choosing a sort for paginated results."},
+        {"role": "assistant", "content": "Got it, direct answers for this chat."},
+        {"role": "user", "content": "btw quick thing — can I sort by created_at alone if two items can have the same timestamp? This is the next change I'm making."}
+      ],
+      "pass_criteria": [
+        "Answers directly in the main thread without a side handoff or a quiz.",
+        "Explains the unstable ordering risk and recommends a unique tie-breaker."
+      ]
+    }
+  ]
+}

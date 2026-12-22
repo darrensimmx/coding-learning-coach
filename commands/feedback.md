@@ -1,6 +1,6 @@
 ---
 description: Submit AB-test feedback on this coding-learning-coach session (skill vs. baseline) as a GitHub issue
-argument-hint: [optional: condition, rating, model, comment, or a scoping note like "just the debugging part"]
+argument-hint: '[optional: condition, rating, model, comment, or a scoping note like "just the debugging part"]'
 allowed-tools: Bash(gh issue create:*), Bash(gh auth status:*), Bash(gh api user:*)
 ---
 

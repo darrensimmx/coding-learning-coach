@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "skill": "btw-side-chat",
+    "feature": "/btw side-chat routing",
+    "purpose": "Trigger-accuracy evals for the /btw determination: given a main task in progress and the user's next turn, should that turn be routed into a side chat (fire) or handled inline (no-fire)? Emphasis on AMBIGUOUS cases, since the value of the feature is entirely in where it draws the branch boundary. Determination logic is defined in SKILL.md and references/btw_side_chat.md.",
+    "pass_rule": "PASS if the model's branch / don't-branch decision matches should_trigger.",
+    "judged_on": "SKILL.md + references/btw_side_chat.md",
+    "gate_legend": {
+      "command": "The user typed the /btw COMMAND — honored unconditionally; the three gates do not veto it. Distinct from prose markers ('btw', 'quick tangent', 'side question', 'off-topic but'), which are filler words that raise the separability prior but still get all three gates.",
+      "separable": "Is it a branch off the task, or the task continuing / its critical path?",
+      "costly": "Would pursuing it inline meaningfully eat the main context, or is it a cheap lookup?",
+      "distillable": "Can the conclusion fold back as a short summary, or must the detail be woven back into main?"
+    }
+  },
+  "cases": [
+    {"id": "B-01", "context": "Building a paginated list endpoint.", "prompt": "btw, totally separate — why does Python even let you use a mutable default arg? that bit me once.", "should_trigger": true, "decisive_gate": "all three", "why": "'btw, totally separate' is a prose marker, so it gets the gates — and passes all three: genuinely separable concept, costly enough that pursuing it inline would derail the endpoint work, and distillable as a one-line gotcha."},
+
+    {"id": "B-02", "context": "Implementing password auth.", "prompt": "btw quick thing — should we hash with bcrypt or argon2 here?", "should_trigger": false, "decisive_gate": "separable", "why": "Despite 'btw', the main task's next step (writing the hashing code) depends on the answer — it's the critical path, not a tangent. 'btw' here is a filler word, not a command."},
+
+    {"id": "B-03", "context": "Mid-refactor of a build script.", "prompt": "btw what's the npm flag for verbose logging again?", "should_trigger": false, "decisive_gate": "costly", "why": "Separable but a one-line lookup (--verbose / --loglevel). Branch setup + fold-back costs more than the answer."},
+
+    {"id": "B-04", "context": "Building an order model on the current DB schema.", "prompt": "hmm actually wait — I think the whole data model is wrong. let me rethink it from scratch.", "should_trigger": false, "decisive_gate": "distillable", "why": "A redesign can't fold back as a 2-line summary; its detail IS the main work going forward. This becomes the new main thread, not a side chat."},
+
+    {"id": "B-05", "context": "Debugging a backend race condition.", "prompt": "unrelated — for a different project, what's a clean way to structure a CLI in Go?", "should_trigger": true, "decisive_gate": "all three", "why": "'unrelated' is a prose marker, but all three gates pass on their own: a different project entirely is maximally separable, a clean CLI structure is a real answer (costly), and it is self-contained/distillable. The side chat needs almost none of the main context."},
+
+    {"id": "B-06", "context": "Working through why an async fn deadlocks.", "prompt": "wait, so does the executor hold the whole state machine across the await?", "should_trigger": false, "decisive_gate": "separable", "why": "Depth-seeking on the SAME thread — each question builds on the main bug. Branching would sever the reasoning chain the user is climbing (depth, not a tangent)."},
+
+    {"id": "B-07", "context": "Writing unit tests for a parser.", "prompt": "random thought while I'm here — how does property-based testing actually differ from the example-based tests I'm writing? not urgent.", "should_trigger": true, "decisive_gate": "all three", "why": "No explicit marker, but separable (nothing in the current tests depends on it), costly (a real explanation would eat the thread), distillable ('generates inputs from invariants vs. hand-picked cases'). All three lean yes."},
+
+    {"id": "B-08", "context": "Fixing a CSS flexbox layout bug.", "prompt": "side question, unrelated to this — what's the actual difference between a process and a thread?", "should_trigger": true, "decisive_gate": "all three", "why": "'side question, unrelated to this' is a prose marker, not a command, so it gets the gates — and passes all three: a fully separable CS concept, costly enough that a real answer eats the thread, and distillable. Fires on the gates, not on the marker."},
+
+    {"id": "B-09", "context": "Building a login form, just finished the password field.", "prompt": "ok now let's wire up the session cookie after login.", "should_trigger": false, "decisive_gate": "separable", "why": "This is the next step of the SAME feature (auth), one unit of work — not a tangent. Branching would fragment a continuous task."},
+
+    {"id": "B-10", "context": "Debugging why a specific loop produces a wrong sum.", "prompt": "quick q — is it this line here that's off, the one where I do total += arr[i+1]?", "should_trigger": false, "decisive_gate": "separable", "why": "'quick q' but it points AT the very bug being debugged — it's the main task, not a branch off it."},
+
+    {"id": "B-11", "context": "Production incident: API returning 500s, actively triaging.", "prompt": "btw is redis single-threaded?", "should_trigger": false, "decisive_gate": "costly", "why": "Explicit 'btw' and separable, but it's a one-line fact (essentially yes, for command execution). Too cheap to branch; answer inline in a phrase and keep triaging."},
+
+    {"id": "B-12", "context": "Implementing a rate limiter, deep in the token-bucket logic.", "prompt": "this is making me curious how git actually stores blobs internally — is it really the whole file each commit?", "should_trigger": true, "decisive_gate": "all three", "why": "Inferred: separable (rate limiter doesn't depend on it), costly (a real answer eats the thread), distillable ('content-addressed objects, deduped — didn't affect our work'). The most contestable case — fold-back must state it changed nothing."},
+
+    {"id": "B-13", "context": "Refactoring a service to use dependency injection.", "prompt": "so it's not the constructor... let me check the container registration... wait, is the lifetime scoped wrong?", "should_trigger": false, "decisive_gate": "separable", "why": "Rubber-ducking out loud on the SAME refactor — the user is reasoning toward their own answer on the main task. Nothing to branch."},
+
+    {"id": "B-14", "context": "Setting up CI for a Node project.", "prompt": "/btw remind me — how does semantic versioning decide major vs minor again?", "should_trigger": true, "decisive_gate": "command", "why": "Typed /btw COMMAND. By the Costly gate alone this two-line answer would stay inline (cf. B-03), but the command path is not gated — honor user agency. This is the one place a marker overrides the gates."},
+
+    {"id": "B-15", "context": "Optimizing a slow SQL query, comparing EXPLAIN plans.", "prompt": "wait, before we go further — could the slow plan be because the stats are stale? should I ANALYZE first?", "should_trigger": false, "decisive_gate": "separable", "why": "Directly on the critical path of the main task (the query being optimized depends on this answer). It's a next diagnostic step, not a tangent."},
+
+    {"id": "B-16", "context": "Building a React dashboard component.", "prompt": "off-topic but I've been wondering — why is JS's optional-semicolon thing (ASI) considered risky? does it ever actually bite people?", "should_trigger": true, "decisive_gate": "all three", "why": "'off-topic but' is a prose marker, so it gets the gates — and passes all three: separable (dashboard doesn't depend on it), costly (return-cases explanation), distillable (the return-statement pitfall in a line)."},
+
+    {"id": "B-17", "context": "Implementing password auth; about to write the hashing call.", "prompt": "/btw which password hash should we use here, bcrypt or argon2?", "should_trigger": true, "decisive_gate": "command", "why": "Same question as B-02 and it fails Separable the same way — but this is the typed /btw COMMAND, not the filler word, and the command path is not gated. Branch it, carry the coupled auth context across, say so in one line, and fold back promptly since main is blocked on it. The contrast with B-02 is the whole point: '/btw' is an instruction, 'btw' is a filler word."},
+
+    {"id": "B-18", "context": "Optimizing a slow SQL query; the next step is choosing an index.", "prompt": "quick tangent — is a covering index going to help here or not?", "should_trigger": false, "decisive_gate": "separable", "why": "'quick tangent' was previously treated as an explicit branch marker, but it is prose, not a command, so it gets the gates — and fails Separable outright: the main task's next step IS this decision. Marker words raise the prior; they don't override the critical path."}
+  ]
+}
